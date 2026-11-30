@@ -1,19 +1,15 @@
 # E2E fixture: page with two sections for testing versioned states.
 #
 # Section 1 (Main Section): published section with modified row and leaf states:
-#   section1       — stays published (on both Draft and Live)
-#   row1           — title changed after publishRecursive (modified)
-#   draft_leaf     — unpublished after page publishRecursive (draft-only)
-#   published_leaf — stays published (on both Draft and Live)
-#   modified_leaf  — published, then draft title changed (differs between stages)
+#   section1       — published (on both Draft and Live)
+#   row1           — published, with a draft title change (modified)
+#   draft_leaf     — draft-only
+#   published_leaf — published (on both Draft and Live)
+#   modified_leaf  — published, with a draft title change (differs between stages)
 #
-# Section 2 (Draft Section): unpublished after publishRecursive.
-#   Unpublishing a section cascades via $owns to all descendants,
-#   so section2, row2, col3, and section2_leaf all become draft-only.
-#
-# Post-actions are configured in dev.yml.
-#
-# Top-down ordering: parents before children. Auto-scaffolding suppressed by FixtureLoader.
+# Section 2 (Draft Section): draft-only, with its whole subtree (row2, col3,
+# section2_leaf) — what unpublishing a section leaves, since the live delete
+# cascades through $cascade_deletes.
 #
 # Elements parent directly to their container via polymorphic has_one (Parent).
 
@@ -21,6 +17,8 @@ Page:
   e2e_page:
     Title: 'E2E Complex Page'
     URLSegment: 'e2e-complex-page'
+    Sort: 1
+    '@published': true
 
 # --- Sections (into page) ---
 WeDevelop\Grid\Model\Section:
@@ -29,6 +27,7 @@ WeDevelop\Grid\Model\Section:
     Sort: 1
     Zone: main
     Parent: =>Page.e2e_page
+    '@published': true
   section2:
     Title: 'Draft Section'
     Sort: 2
@@ -41,6 +40,9 @@ WeDevelop\Grid\Model\Row:
     Title: 'First Row'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Section.section1
+    '@published': true
+    '@draft':
+      Title: 'First Row (modified)'
   row2:
     Title: 'Second Row'
     Sort: 1
@@ -53,11 +55,13 @@ WeDevelop\Grid\Model\Column:
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Row.row1
     GridSettings: '{"default":{"width":8,"offset":0,"visible":true},"overrides":{"lg":{"width":6,"offset":0,"visible":true}}}'
+    '@published': true
   col2:
     Title: 'Right Column'
     Sort: 2
     Parent: =>WeDevelop\Grid\Model\Row.row1
     GridSettings: '{"default":{"width":4,"offset":0,"visible":true},"overrides":{"xs":{"width":12,"offset":0,"visible":false},"lg":{"width":6,"offset":0,"visible":true}}}'
+    '@published': true
   col3:
     Title: 'Draft Section Column'
     Sort: 1
@@ -74,10 +78,14 @@ WeDevelop\Grid\Model\ContentElement:
     Title: 'Published Block'
     Sort: 2
     Parent: =>WeDevelop\Grid\Model\Column.col1
+    '@published': true
   modified_leaf:
     Title: 'Modified Text Block'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Column.col2
+    '@published': true
+    '@draft':
+      Title: 'Modified Text Block (draft)'
   section2_leaf:
     Title: 'Section Two Block'
     Sort: 1

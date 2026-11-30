@@ -40,13 +40,13 @@ test.describe('History view readonly grid', () => {
 
   test('editor publishes, edits, re-publishes, then sees the grid in history', async ({ page }) => {
     // --- Baseline: fixture loads a draft page with one section ---
-    const fixture = await loadFixture(page.request, 'history-view-test')
+    const fixture = await loadFixture(page.request, 'HistoryViewTest.yml')
 
     await test.step('edit the grid: view, publish, add a section, re-publish', async () => {
       // Navigate to the CMS edit view. Main-edit path is legacy HTML +
       // entwine bridge; this also serves as a regression guard for that
       // path (we haven't touched it in this PR).
-      await page.goto(`/admin/pages/edit/show/${fixture.pageId}`)
+      await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_history_page']}`)
       await expect(page.getByTestId('grid-editor-loading')).toBeHidden({
         timeout: 15_000,
       })
@@ -116,7 +116,7 @@ test.describe('History view readonly grid', () => {
 
     await test.step('inspect the grid in version history (readonly)', async () => {
       // --- Open the History tab ---
-      await page.goto(`/admin/pages/history/show/${fixture.pageId}`)
+      await page.goto(`/admin/pages/history/show/${fixture['Page.e2e_history_page']}`)
 
       // SilverStripe's versioned-admin renders the timeline as an ARIA table
       // (role=table > role=row > role=cell). The version rows are its data rows

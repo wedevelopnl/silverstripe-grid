@@ -1,20 +1,17 @@
 # E2E fixture: a draft page with one known section, used to verify the history
 # viewer renders the readonly grid for a specific version.
 #
-# Registered with NO post_actions (see _config/dev.yml): the spec creates every
-# version through real user actions — publish, add a second section, publish
-# again — so each entry in the resulting history is the validated result of an
+# Draft-only on purpose (no '@published'): the spec creates every version
+# through real user actions — publish, add a second section, publish again —
+# so each entry in the resulting history is the validated result of an
 # interaction rather than a fixture side-effect. It then opens the newest
 # version and asserts it renders the post-edit tree (two sections) readonly.
-#
-# Top-down ordering (page → section → row → column → leaf) so the
-# `=>ClassName.id` parent references resolve; the FixtureLoader forces
-# auto_scaffold = false, so this cannot produce duplicate children.
 
 Page:
   e2e_history_page:
     Title: 'E2E History Page'
     URLSegment: 'e2e-history-page'
+    Sort: 1
 
 WeDevelop\Grid\Model\Section:
   history_section_alpha:
