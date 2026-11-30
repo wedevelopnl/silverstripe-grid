@@ -45,20 +45,36 @@ final class FixtureEndpointTest extends FunctionalTest
     private const string FIXTURE_PATH = 'vendor/wedevelopnl/silverstripe-grid/tests/E2E/Fixture';
 
     /**
-     * The elements a fixture deliberately keeps off the live state of their
-     * parent: draft-only under a live parent, or live with a draft change
-     * (`Class.identifier` => the field that differs).
+     * The records a fixture deliberately keeps off live: a page or shared block
+     * that is never published, an element draft-only under a live parent, or
+     * an element live with a draft change (`Class.identifier` => the field
+     * that differs). Every other page and block is live, and every other
+     * element is live exactly when its parent is.
      *
      * @var array<string, array{draftOnly?: list<string>, modified?: array<string, string>}>
      */
     private const array STAGE_EXCEPTIONS = [
+        'CollapseTest.yml' => [
+            'draftOnly' => ['Page.e2e_page', 'Page.e2e_other_page'],
+        ],
         'ComplexPage.yml' => [
             'draftOnly' => [Section::class . '.section2', ContentElement::class . '.draft_leaf'],
             'modified' => [Row::class . '.row1' => 'Title', ContentElement::class . '.modified_leaf' => 'Title'],
         ],
         'DocsPage.yml' => [
-            'draftOnly' => [ContentElement::class . '.opening_hours_block'],
+            // The frame capture shows the block's "Not published yet" marker
+            'draftOnly' => [SharedBlock::class . '.cta_block', ContentElement::class . '.opening_hours_block'],
             'modified' => [ContentElement::class . '.office_block' => 'Title'],
+        ],
+        'EmptyPage.yml' => [
+            'draftOnly' => ['Page.e2e_page'],
+        ],
+        'HistoryViewTest.yml' => [
+            // The spec creates every version through the CMS
+            'draftOnly' => ['Page.e2e_history_page'],
+        ],
+        'SharedBlocks.yml' => [
+            'draftOnly' => ['Page.e2e_shared_c', SharedBlock::class . '.block1', SharedBlock::class . '.block2'],
         ],
     ];
 
@@ -103,12 +119,12 @@ final class FixtureEndpointTest extends FunctionalTest
     }
 
     #[DataProvider('fixtureFiles')]
-    public function testFixtureElementIsLiveExactlyWhenItsParentIs(string $file): void
+    public function testFixtureRecordsLoadInTheirStatedPublishState(string $file): void
     {
         // Publish state is stated per record (`@published`), so a record that
-        // misses it loads fine and only turns up as draft-only under a live
-        // owner, far from its cause. Walking parent by parent covers every
-        // element; the stated exceptions are asserted in their own right.
+        // misses it loads fine and only turns up as draft-only, far from its
+        // cause. A page or block must be live; an element must match its
+        // parent. The stated exceptions are asserted in their own right.
         $ids = $this->loadThroughEndpoint($file);
         $draftOnly = self::STAGE_EXCEPTIONS[$file]['draftOnly'] ?? [];
         $modified = self::STAGE_EXCEPTIONS[$file]['modified'] ?? [];
@@ -118,15 +134,17 @@ final class FixtureEndpointTest extends FunctionalTest
         }
 
         foreach ($ids as $key => $id) {
-            if (!is_a(explode('.', $key, 2)[0], GridElement::class, true)) {
+            $stagedClass = self::stagedClassOf(explode('.', $key, 2)[0]);
+            if ($stagedClass === null) {
                 continue;
             }
 
-            $draft = Versioned::get_by_stage(GridElement::class, Versioned::DRAFT)->byID($id);
+            $draft = Versioned::get_by_stage($stagedClass, Versioned::DRAFT)->byID($id);
             self::assertNotNull($draft, sprintf('%s: %s is not on draft', $file, $key));
 
-            $live = Versioned::get_by_stage(GridElement::class, Versioned::LIVE)->byID($id);
-            $expectLive = !in_array($key, $draftOnly, true) && self::isOnLive($draft->ParentClass, $draft->ParentID);
+            $live = Versioned::get_by_stage($stagedClass, Versioned::LIVE)->byID($id);
+            $expectLive = !in_array($key, $draftOnly, true)
+                && (!$draft instanceof GridElement || self::isOnLive($draft->ParentClass, $draft->ParentID));
             self::assertSame($expectLive, $live !== null, sprintf(
                 '%s: %s should %s on live',
                 $file,
@@ -334,6 +352,23 @@ final class FixtureEndpointTest extends FunctionalTest
 
         /** @var array<string, int> */
         return $json['fixtures'];
+    }
+
+    /**
+     * The versioned base a fixture class is looked up under, or null for a
+     * class whose publish state the guard does not check (files, form fields).
+     *
+     * @return class-string<DataObject>|null
+     */
+    private static function stagedClassOf(string $class): ?string
+    {
+        foreach ([GridElement::class, SiteTree::class, SharedBlock::class] as $stagedClass) {
+            if (is_a($class, $stagedClass, true)) {
+                return $stagedClass;
+            }
+        }
+
+        return null;
     }
 
     private static function isOnLive(string $class, int $id): bool
