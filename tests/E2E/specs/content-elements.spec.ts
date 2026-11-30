@@ -136,7 +136,7 @@ test.describe('Content elements — add, edit, publish, render', () => {
     })
 
     await test.step('Verify frontend rendering', async () => {
-      // Strip ?stage=Stage from the fixture URL to get the live URL
+      // The page's live address — keep in sync with its URLSegment in ContentElements.yml
       const liveUrl = '/e2e-content-elements'
       await page.goto(liveUrl)
 
