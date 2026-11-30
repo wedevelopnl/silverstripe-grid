@@ -337,6 +337,14 @@
 
   /* The two solid variants are one button with two fills — same white label,
      same darken-on-hover — so the fill is the only thing each declares. */
+  &[data-variant='primary'] {
+    --ssgrid-button-fill: var(--ssgrid-surface-action);
+  }
+
+  &[data-variant='danger'] {
+    --ssgrid-button-fill: var(--ssgrid-color-danger-500);
+  }
+
   &[data-variant='primary'],
   &[data-variant='danger'] {
     background: var(--ssgrid-button-fill);
@@ -345,14 +353,6 @@
     &:not(:disabled):hover {
       filter: brightness(0.92);
     }
-  }
-
-  &[data-variant='primary'] {
-    --ssgrid-button-fill: var(--ssgrid-surface-action);
-  }
-
-  &[data-variant='danger'] {
-    --ssgrid-button-fill: var(--ssgrid-color-danger-500);
   }
 
   &[data-variant='ghost'] {

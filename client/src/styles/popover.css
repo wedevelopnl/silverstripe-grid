@@ -327,6 +327,7 @@
 }
 
 /* Chip scale: on the solid brand square of a column insert control. */
+/* biome-ignore lint/style/noDescendingSpecificity: the earlier hover is scoped to the strip variant, which never matches this element. */
 .ssgrid-placement-menu[data-variant='chip'] .ssgrid-placement-menu-trigger {
   width: 20px;
   height: var(--ssgrid-size-chip);

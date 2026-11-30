@@ -103,6 +103,7 @@
     background 120ms ease,
     box-shadow 120ms ease;
 
+  /* biome-ignore lint/style/noDescendingSpecificity: the earlier hover is scoped to placement=start|end, which never matches this element. */
   & .ssgrid-column-insert-add {
     width: var(--ssgrid-size-chip);
     flex: 0 0 auto;
