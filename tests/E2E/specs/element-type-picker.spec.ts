@@ -18,8 +18,8 @@ test.describe('Element type picker', () => {
     page,
   }) => {
     await page.setViewportSize(SHORT_WINDOW)
-    const fixture = await loadFixture(page.request, 'content-elements')
-    await page.goto(`/admin/pages/edit/show/${fixture.pageId}`)
+    const fixture = await loadFixture(page.request, 'ContentElements.yml')
+    await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_page']}`)
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
 
     await page.getByTestId('add-content-button').first().click()
@@ -36,8 +36,8 @@ test.describe('Element type picker', () => {
   })
 
   test('editor adds an element by typing its name and pressing Enter', async ({ page }) => {
-    const fixture = await loadFixture(page.request, 'content-elements')
-    await page.goto(`/admin/pages/edit/show/${fixture.pageId}`)
+    const fixture = await loadFixture(page.request, 'ContentElements.yml')
+    await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_page']}`)
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
     const elementCards = page.getByTestId('element-card')
     await expect(elementCards).toHaveCount(2)
@@ -64,8 +64,8 @@ test.describe('Element type picker', () => {
   test('editor steps into the shared block chooser and back to the type picker', async ({
     page,
   }) => {
-    const fixture = await loadFixture(page.request, 'content-elements')
-    await page.goto(`/admin/pages/edit/show/${fixture.pageId}`)
+    const fixture = await loadFixture(page.request, 'ContentElements.yml')
+    await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_page']}`)
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
 
     await page.getByTestId('add-content-button').first().click()

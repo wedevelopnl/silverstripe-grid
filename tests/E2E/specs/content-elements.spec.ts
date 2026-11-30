@@ -22,8 +22,8 @@ test.describe('Content elements — add, edit, publish, render', () => {
   test('content editor adds elements, configures titles, edits content, publishes, and verifies frontend rendering', async ({
     page,
   }) => {
-    const fixture = await loadFixture(page.request, 'content-elements')
-    await page.goto(`/admin/pages/edit/show/${fixture.pageId}`)
+    const fixture = await loadFixture(page.request, 'ContentElements.yml')
+    await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_page']}`)
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
 
     // Cross-step locators declared at body scope so all steps can reference them.
@@ -137,7 +137,7 @@ test.describe('Content elements — add, edit, publish, render', () => {
 
     await test.step('Verify frontend rendering', async () => {
       // Strip ?stage=Stage from the fixture URL to get the live URL
-      const liveUrl = fixture.pageUrl.split('?')[0]
+      const liveUrl = '/e2e-content-elements'
       await page.goto(liveUrl)
 
       // Verify the edited element renders its content
@@ -168,7 +168,7 @@ test.describe('Content elements — edit container titles via title links', () =
   test('content editor navigates to container edit forms via title links and updates titles', async ({
     page,
   }) => {
-    await loadAndNavigate(page, 'content-elements')
+    await loadAndNavigate(page, 'ContentElements.yml', 'Page.e2e_page')
 
     await test.step('Edit section title via title link', async () => {
       await page.getByTestId('section-edit-link').click()

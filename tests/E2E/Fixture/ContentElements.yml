@@ -4,17 +4,17 @@
 #   Page → Section → Row → 2 Columns
 #     Column 1: empty (tests add-to-empty flow)
 #     Column 2: 2 ContentElement leaves (tests add-to-existing + edit link)
-#
-# Top-down ordering: parents before children. FixtureLoader suppresses auto-scaffolding.
-# All pages use the 'e2e-' URLSegment prefix for cleanup identification.
 
 Page:
+  '@published': true
   e2e_page:
     Title: 'E2E Content Elements Page'
     URLSegment: 'e2e-content-elements'
+    Sort: 1
 
 # --- Section (into page) ---
 WeDevelop\Grid\Model\Section:
+  '@published': true
   content_section:
     Title: 'Content Section'
     ShowTitle: 1
@@ -25,6 +25,7 @@ WeDevelop\Grid\Model\Section:
 
 # --- Row (into section) ---
 WeDevelop\Grid\Model\Row:
+  '@published': true
   content_row:
     Title: 'Content Row'
     Sort: 1
@@ -32,6 +33,7 @@ WeDevelop\Grid\Model\Row:
 
 # --- Columns (into row) ---
 WeDevelop\Grid\Model\Column:
+  '@published': true
   empty_col:
     Title: 'Empty Column'
     Sort: 1
@@ -45,6 +47,7 @@ WeDevelop\Grid\Model\Column:
 
 # --- Leaves (into populated column) ---
 WeDevelop\Grid\Model\ContentElement:
+  '@published': true
   existing_leaf1:
     Title: 'Existing Text Block'
     HTML: '<p>Text block body content</p>'
