@@ -30,6 +30,16 @@ final class ElementNumberingGuardTest extends MigrationTestCase
     // every test a fresh database.
     protected $usesTransactions = false;
 
+    public static function setUpBeforeClass(): void
+    {
+        parent::setUpBeforeClass();
+
+        // Fresh for the first test too: the worker's temp database arrives from
+        // the previous class, whose clear (the fixture loader's reset) deletes
+        // rows but keeps the GridElement counter earlier classes raised.
+        static::tempDB()->kill();
+    }
+
     /**
      * @return iterable<string, array{string}>
      */
