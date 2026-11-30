@@ -37,7 +37,7 @@
         "rregeer/phpunit-coverage-check": "0.3.1",
         "tomasvotruba/class-leak": "2.3.6",
         "tomasvotruba/type-coverage": "2.5.1",
-        "wedevelopnl/silverstripe-e2e": "0.2.1",
+        "wedevelopnl/silverstripe-e2e": "0.3.0",
         "wernerkrauss/silverstripe-rector": "1.4.0"
     },
     "autoload-dev": {
