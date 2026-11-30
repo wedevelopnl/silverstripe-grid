@@ -43,6 +43,6 @@ Reference material for working on the module itself, or for extending it beyond 
 
 ## Screenshots
 
-The images in `docs/images/` are generated, not captured by hand. They all come from the `docs-page` fixture (`tests/E2E/Fixture/DocsPage.yml`), and `npm run docs:screenshots` regenerates the whole set against a running dev environment — run it after any change to the editor UI so the guides do not drift from the product.
+The images in `docs/images/` are generated, not captured by hand. They all come from the fixture `tests/E2E/Fixture/DocsPage.yml`, and `npm run docs:screenshots` regenerates the whole set against a running dev environment — run it after any change to the editor UI so the guides do not drift from the product.
 
 They are captured against the **Bootstrap** preset, because the editor guide names Bootstrap's column count and viewports in its prose. `.docker/env.sh` seeds `SS_GRID_ADAPTER=tailwind`, so set `SS_GRID_ADAPTER=bootstrap` in `.docker/.env` and restart the app container before regenerating. The capture run refuses to write anything under any other adapter.
