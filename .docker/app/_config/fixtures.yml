@@ -1,0 +1,15 @@
+---
+Name: app-grid-fixtures
+After: sapphiretest
+---
+# Loads every SapphireTest $fixture_file through wedevelopnl/silverstripe-fixtures
+# (arrives with silverstripe-e2e) instead of the framework's YamlFixture, and
+# ends each test class with its reset over FixtureLoader.reset_classes
+# (_config/dev.yml) instead of emptying every table. Harness-only: .docker/ is
+# export-ignored, so consumers of the module never get it. Remove this file to
+# return to the framework's fixture handling.
+SilverStripe\Core\Injector\Injector:
+  SilverStripe\Dev\State\SapphireTestState:
+    properties:
+      States:
+        fixtures: '%$WeDevelop\Fixtures\Dev\FixtureTestState'
