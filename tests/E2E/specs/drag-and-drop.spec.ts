@@ -40,8 +40,8 @@ test.describe('Drag and drop', () => {
     page,
   }) => {
     // Load fixture and navigate to CMS page editor
-    const fixture = await loadFixture(page.request, 'drag-and-drop')
-    await page.goto(`/admin/pages/edit/show/${fixture.pageId}`)
+    const fixture = await loadFixture(page.request, 'DragAndDrop.yml')
+    await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_page']}`)
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
 
     // Locate structural containers
@@ -192,7 +192,7 @@ test.describe('Drag and drop', () => {
 
       // --- VERIFY frontend renders reordered structure ---
       // Strip ?stage=Stage to visit the live (published) frontend
-      const livePath = fixture.pageUrl.split('?')[0]
+      const livePath = '/e2e-dnd-test'
       await page.goto(livePath)
 
       const frontendSectionTitles = page.getByRole('heading', { level: 2 })

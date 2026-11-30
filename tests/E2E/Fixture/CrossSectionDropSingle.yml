@@ -12,11 +12,14 @@
 # Alpha has 1 row. Moving it to Beta empties Alpha.
 
 Page:
+  '@published': true
   e2e_page:
     Title: 'E2E Cross Section Drop Single'
     URLSegment: 'e2e-cross-section-drop-single'
+    Sort: 1
 
 WeDevelop\Grid\Model\Section:
+  '@published': true
   section_alpha:
     Title: 'Section Alpha'
     ShowTitle: 1
@@ -31,6 +34,7 @@ WeDevelop\Grid\Model\Section:
     Parent: =>Page.e2e_page
 
 WeDevelop\Grid\Model\Row:
+  '@published': true
   row_a1:
     Title: 'Row A1'
     Sort: 1
@@ -49,6 +53,7 @@ WeDevelop\Grid\Model\Row:
     Parent: =>WeDevelop\Grid\Model\Section.section_beta
 
 WeDevelop\Grid\Model\Column:
+  '@published': true
   col_a1:
     Title: 'Column A1'
     Sort: 1
@@ -71,6 +76,7 @@ WeDevelop\Grid\Model\Column:
     GridSettings: '{"default":{"width":12,"offset":0,"visible":true},"overrides":{}}'
 
 WeDevelop\Grid\Model\ContentElement:
+  '@published': true
   block_a1:
     Title: 'Block A1'
     Sort: 1

@@ -68,7 +68,7 @@ test.describe('Cross-container ghost preview — reaches every slot', () => {
   test('ghost tracks the pointer to top, middle and bottom of the target column', async ({
     page,
   }) => {
-    await loadAndNavigate(page, 'cross-column-element-drop')
+    await loadAndNavigate(page, 'CrossColumnElementDrop.yml', 'Page.e2e_page')
     const colB = getColumn(page, 'Col B')
 
     await expect(colB.getByTestId('element-card-title')).toHaveText([

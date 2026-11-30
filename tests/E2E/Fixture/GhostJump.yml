@@ -9,11 +9,14 @@
 #         Column 2 (Sort: 1) — Block 2
 
 Page:
+  '@published': true
   e2e_page:
     Title: 'E2E Ghost Jump Test'
     URLSegment: 'e2e-ghost-jump'
+    Sort: 1
 
 WeDevelop\Grid\Model\Section:
+  '@published': true
   section:
     Title: 'Section'
     ShowTitle: 1
@@ -22,6 +25,7 @@ WeDevelop\Grid\Model\Section:
     Parent: =>Page.e2e_page
 
 WeDevelop\Grid\Model\Row:
+  '@published': true
   row1:
     Title: 'Row 1'
     Sort: 1
@@ -32,6 +36,7 @@ WeDevelop\Grid\Model\Row:
     Parent: =>WeDevelop\Grid\Model\Section.section
 
 WeDevelop\Grid\Model\Column:
+  '@published': true
   col1:
     Title: 'Column 1'
     Sort: 1
@@ -44,6 +49,7 @@ WeDevelop\Grid\Model\Column:
     GridSettings: '{"default":{"width":12,"offset":0,"visible":true},"overrides":{}}'
 
 WeDevelop\Grid\Model\ContentElement:
+  '@published': true
   block1:
     Title: 'Block 1'
     Sort: 1
