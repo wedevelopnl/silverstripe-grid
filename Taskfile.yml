@@ -315,14 +315,14 @@ tasks:
       - "{{.COMPOSE_MODULES}} exec app-modules vendor/bin/sake dev/build flush=1"
 
   seed-fixture:
-    desc: Seed the dev database with an E2E fixture (override with FIXTURE=<name>; default complex-page)
+    desc: Seed the dev database with an E2E fixture file (FIXTURE=<File>.yml from tests/E2E/Fixture/; default ComplexPage.yml)
     deps: [ensure-up]
     cmds:
       - task: seed
         vars: { PORT_KEY: WEB_PORT }
 
   seed-fixture-modules:
-    desc: Seed the optional-modules testbed's database with an E2E fixture (FIXTURE=<name>; default complex-page)
+    desc: Seed the optional-modules testbed's database with an E2E fixture file (FIXTURE=<File>.yml; default ComplexPage.yml)
     deps: [ensure-up-modules]
     cmds:
       - task: seed
@@ -331,21 +331,21 @@ tasks:
   seed:
     internal: true
     # Hits the same dev-only endpoint the Playwright suite uses. Loading is
-    # idempotent because the loader first removes EVERY record of
-    # FixtureLoader.purge_classes (_config/dev.yml), on both stages — not just
-    # earlier fixture data, so hand-made pages and blocks go too. Fixture names are
-    # registered in _config/dev.yml under FixtureLoader.fixtures. -k because the
-    # dev testbed serves a self-signed certificate. The key is anchored because
-    # WEB_PORT is a suffix of MODULES_WEB_PORT.
+    # idempotent because the loader first removes what earlier loads inserted
+    # plus EVERY record of FixtureLoader.reset_classes (_config/dev.yml), on both
+    # stages — so hand-made pages and blocks go too. The path is relative to the
+    # harness root, through the module's vendor symlink (the endpoint refuses
+    # ..). -k because the dev testbed serves a self-signed certificate. The key
+    # is anchored because WEB_PORT is a suffix of MODULES_WEB_PORT.
     vars:
-      FIXTURE: '{{.FIXTURE | default "complex-page"}}'
+      FIXTURE: '{{.FIXTURE | default "ComplexPage.yml"}}'
       PORT:
         sh: grep "^{{.PORT_KEY}}=" .docker/.env | cut -d= -f2
     cmds:
       - 'echo "==> [seed] loading fixture: {{.FIXTURE}}"'
       - >-
         curl -sS -k --fail-with-body -X POST
-        -d "fixture={{.FIXTURE}}"
+        --data-urlencode "file[]=vendor/wedevelopnl/silverstripe-grid/tests/E2E/Fixture/{{.FIXTURE}}"
         "https://localhost:{{.PORT}}/dev/e2e-fixtures/load"
       - 'printf "\n\n==> [seed] done — open https://localhost:%s/admin/pages\n\n" "{{.PORT}}"'
 
