@@ -9,10 +9,10 @@ test.describe('Page lifecycle', () => {
   test('editor can open page, see grid editor, and publish to frontend', async ({ page }) => {
     // Use page.request to share browser context cookies and user agent,
     // preventing SilverStripe's strict_user_agent_check from invalidating the session
-    const fixture = await loadFixture(page.request, 'element-tree')
+    const fixture = await loadFixture(page.request, 'ElementTree.yml')
 
     await test.step('open the page and see the grid editor', async () => {
-      await page.goto(`/admin/pages/edit/show/${fixture.pageId}`)
+      await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_page']}`)
       await expect(page.getByRole('textbox', { name: 'Page name', exact: true })).toHaveValue(
         'E2E Grid Test Page',
       )
@@ -31,7 +31,7 @@ test.describe('Page lifecycle', () => {
     })
 
     await test.step('verify the published page on the frontend', async () => {
-      const livePath = fixture.pageUrl.split('?')[0]
+      const livePath = '/e2e-grid-test'
       await page.goto(livePath)
 
       await expect(

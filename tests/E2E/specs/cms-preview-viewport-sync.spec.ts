@@ -54,7 +54,7 @@ test.describe('CMS preview viewport sync', () => {
   test('editor tunes responsive layout across breakpoints and preview rescales', async ({
     page,
   }) => {
-    await loadAndNavigate(page, 'element-tree')
+    await loadAndNavigate(page, 'ElementTree.yml', 'Page.e2e_page')
     await forceSplitViewMode(page)
 
     const adapter = await readAdapterConfig(page)

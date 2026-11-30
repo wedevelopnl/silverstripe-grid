@@ -3,11 +3,6 @@
 # Uses Page (not TestPage) because TestOnly classes are not available
 # at runtime — only during PHPUnit execution.
 #
-# Top-down ordering: parents written before children so =>ClassName.id
-# references resolve. Auto-scaffolding is suppressed by FixtureLoader.
-#
-# All pages use the 'e2e-' URLSegment prefix for cleanup identification.
-#
 # Elements parent directly to their container via polymorphic has_one (Parent).
 # No intermediary area model.
 #
@@ -18,12 +13,15 @@
 # of asserting pre-loaded state.
 
 Page:
+  '@published': true
   e2e_page:
     Title: 'E2E Grid Test Page'
     URLSegment: 'e2e-grid-test'
+    Sort: 1
 
 # --- Section (into page) ---
 WeDevelop\Grid\Model\Section:
+  '@published': true
   section1:
     Title: 'Main Section'
     ShowTitle: 1
@@ -33,6 +31,7 @@ WeDevelop\Grid\Model\Section:
 
 # --- Row (into section) ---
 WeDevelop\Grid\Model\Row:
+  '@published': true
   row1:
     Title: 'First Row'
     Sort: 1
@@ -40,6 +39,7 @@ WeDevelop\Grid\Model\Row:
 
 # --- Columns (into row) ---
 WeDevelop\Grid\Model\Column:
+  '@published': true
   col1:
     Title: 'Left Column'
     Sort: 1
@@ -53,6 +53,7 @@ WeDevelop\Grid\Model\Column:
 
 # --- Leaves (into columns) ---
 WeDevelop\Grid\Model\ContentElement:
+  '@published': true
   leaf1:
     Title: 'Text Block'
     Sort: 1

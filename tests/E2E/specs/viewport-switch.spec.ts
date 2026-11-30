@@ -19,9 +19,9 @@ test.describe('Viewport picker — create and reset overrides', () => {
   test('editor creates per-viewport overrides and resets them through the picker', async ({
     page,
   }) => {
-    const fixture = await loadFixture(page.request, 'element-tree')
+    const fixture = await loadFixture(page.request, 'ElementTree.yml')
 
-    await page.goto(`/admin/pages/edit/show/${fixture.pageId}`)
+    await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_page']}`)
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
 
     const adapter = await readAdapterConfig(page)
@@ -153,9 +153,9 @@ test.describe('Viewport picker — independent overrides and publish', () => {
   })
 
   test('per-viewport overrides stay independent and the page publishes', async ({ page }) => {
-    const fixture = await loadFixture(page.request, 'element-tree')
+    const fixture = await loadFixture(page.request, 'ElementTree.yml')
 
-    await page.goto(`/admin/pages/edit/show/${fixture.pageId}`)
+    await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_page']}`)
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
 
     const adapter = await readAdapterConfig(page)
@@ -209,7 +209,7 @@ test.describe('Viewport picker — independent overrides and publish', () => {
         timeout: 10_000,
       })
 
-      const livePath = fixture.pageUrl.split('?')[0]
+      const livePath = '/e2e-grid-test'
       await page.goto(livePath)
       await expect(
         page.getByRole('heading', { level: 1, name: 'E2E Grid Test Page', exact: true }),
@@ -234,9 +234,9 @@ test.describe('Viewport picker — narrow panels', () => {
   // on a persisted preference, and it asserts `.cms-container--split-mode`
   // itself, so the panel this measures is the narrow one by construction.
   test('the control fits a split-mode panel without scrolling the edit form', async ({ page }) => {
-    const fixture = await loadFixture(page.request, 'element-tree')
+    const fixture = await loadFixture(page.request, 'ElementTree.yml')
 
-    await page.goto(`/admin/pages/edit/show/${fixture.pageId}`)
+    await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_page']}`)
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
 
     await forceSplitViewMode(page)

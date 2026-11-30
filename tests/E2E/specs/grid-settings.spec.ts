@@ -15,17 +15,17 @@ test.describe('Grid settings tab', () => {
   test('editor sets a per-viewport override through the Grid tab, confirms persistence, then clears it', async ({
     page,
   }) => {
-    const fixture = await loadFixture(page.request, 'element-tree')
-    const columnId = fixture.fixtureMap['WeDevelop\\Grid\\Model\\Column'].col1
+    const fixture = await loadFixture(page.request, 'ElementTree.yml')
+    const columnId = fixture['WeDevelop\\Grid\\Model\\Column.col1']
 
     await page.goto(
-      `/admin/pages/edit/EditForm/${fixture.pageId}/field/GridEditor/item/${columnId}/edit`,
+      `/admin/pages/edit/EditForm/${fixture['Page.e2e_page']}/field/GridEditor/item/${columnId}/edit`,
     )
     await page.getByRole('textbox', { name: 'Title', exact: true }).waitFor({ timeout: 15_000 })
 
     const adapter = await readAdapterConfig(page)
     const overrideKey = firstNonDefaultViewport(adapter)
-    const editFormUrl = `/admin/pages/edit/EditForm/${fixture.pageId}/field/GridEditor/item/${columnId}/edit`
+    const editFormUrl = `/admin/pages/edit/EditForm/${fixture['Page.e2e_page']}/field/GridEditor/item/${columnId}/edit`
 
     // The settings table is the only <table> on the Grid tab; its rows carry
     // the implicit ARIA table/row roles. Form controls are located by their
