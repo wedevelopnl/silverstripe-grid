@@ -73,6 +73,7 @@
 /* The button's own outline and fill belong to the wrapper once it is split; it
    contributes only its half of the shared border, hence the square trailing
    corners and the inset focus ring. */
+/* biome-ignore lint/style/noDescendingSpecificity: the button's hover fill is meant to win over this transparent base. */
 .ssgrid-add-child-split .ssgrid-add-child-button {
   width: auto;
   flex: 1;
