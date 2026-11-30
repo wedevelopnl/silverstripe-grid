@@ -31,7 +31,7 @@ test.describe('Validation errors', () => {
     test('shows error toast and restores previous tree when reorder is rejected', async ({
       page,
     }) => {
-      await loadAndNavigate(page, 'validation-errors')
+      await loadAndNavigate(page, 'ValidationErrors.yml', 'Page.e2e_page')
 
       const sectionAlpha = page.getByTestId('section-block').filter({ hasText: 'Section Alpha' })
       const sectionBeta = page.getByTestId('section-block').filter({ hasText: 'Section Beta' })
@@ -99,11 +99,11 @@ test.describe('Validation errors', () => {
 
   test.describe('GridSettings field validation', () => {
     test('shows an error when width + offset exceeds the column count', async ({ page }) => {
-      const fixture = await loadFixture(page.request, 'validation-errors')
-      const columnId = fixture.fixtureMap['WeDevelop\\Grid\\Model\\Column'].col_alpha_1
+      const fixture = await loadFixture(page.request, 'ValidationErrors.yml')
+      const columnId = fixture['WeDevelop\\Grid\\Model\\Column.col_alpha_1']
 
       await page.goto(
-        `/admin/pages/edit/EditForm/${fixture.pageId}/field/GridEditor/item/${columnId}/edit`,
+        `/admin/pages/edit/EditForm/${fixture['Page.e2e_page']}/field/GridEditor/item/${columnId}/edit`,
       )
       await page.getByRole('textbox', { name: 'Title', exact: true }).waitFor({ timeout: 15_000 })
 

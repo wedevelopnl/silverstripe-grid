@@ -47,11 +47,11 @@ test.describe('Rendered column width across the first breakpoint', () => {
   test('the smallest viewport sizes columns on a phone, the default takes over above it', async ({
     page,
   }) => {
-    const fixture = await loadFixture(page.request, 'mobile-column-width')
+    await loadFixture(page.request, 'MobileColumnWidth.yml')
 
     await test.step('phone: the smallest-viewport override halves each column', async () => {
       await page.setViewportSize(PHONE)
-      await page.goto(fixture.pageUrl)
+      await page.goto('/e2e-mobile-column-width?stage=Stage')
       // By role: the admin toolbar's Grid menu lists the same title as a link.
       await expect(page.getByRole('heading', { name: 'Content element 1' })).toBeVisible()
 

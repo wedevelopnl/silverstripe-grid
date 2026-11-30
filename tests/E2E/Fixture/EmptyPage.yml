@@ -5,3 +5,4 @@ Page:
   e2e_page:
     Title: 'E2E Empty Page'
     URLSegment: 'e2e-empty-page'
+    Sort: 1

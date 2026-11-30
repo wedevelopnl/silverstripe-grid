@@ -11,16 +11,16 @@
 # GridSettingsResolverTest at the unit level; this spec verifies the
 # user-observable path (editor badges + viewport switcher) under the
 # project's default isolated strategy.
-#
-# Top-down ordering: parents before children. Auto-scaffolding is
-# suppressed by FixtureLoader.
 
 Page:
+  '@published': true
   e2e_page:
     Title: 'E2E Viewport Cascade Test Page'
     URLSegment: 'e2e-viewport-cascade'
+    Sort: 1
 
 WeDevelop\Grid\Model\Section:
+  '@published': true
   section1:
     Title: 'Cascade Section'
     Sort: 1
@@ -28,12 +28,14 @@ WeDevelop\Grid\Model\Section:
     Parent: =>Page.e2e_page
 
 WeDevelop\Grid\Model\Row:
+  '@published': true
   row1:
     Title: 'Cascade Row'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Section.section1
 
 WeDevelop\Grid\Model\Column:
+  '@published': true
   col1:
     Title: 'Cascade Column'
     Sort: 1

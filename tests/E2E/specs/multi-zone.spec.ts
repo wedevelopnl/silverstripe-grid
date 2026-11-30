@@ -18,8 +18,8 @@ test.describe('Multi-zone isolation', () => {
   test('zones render independently, reorder within zones, and reject cross-zone drags', async ({
     page,
   }) => {
-    const fixture = await loadFixture(page.request, 'multi-zone')
-    await page.goto(`/admin/pages/edit/show/${fixture.pageId}`)
+    const fixture = await loadFixture(page.request, 'MultiZone.yml')
+    await page.goto(`/admin/pages/edit/show/${fixture['App\\MultiZonePage.e2e_multi_zone_page']}`)
 
     // Wait for both grid editors to finish loading
     const gridEditors = page.getByTestId('grid-editor')
@@ -137,7 +137,7 @@ test.describe('Multi-zone isolation', () => {
       await page.getByRole('button', { name: /Publish/ }).click()
       await expect(page.getByRole('button', { name: /Published/ })).toBeVisible({ timeout: 10_000 })
 
-      const livePath = fixture.pageUrl.split('?')[0]
+      const livePath = '/e2e-multi-zone'
       await page.goto(livePath)
 
       // All 4 section headings should be present on the frontend.

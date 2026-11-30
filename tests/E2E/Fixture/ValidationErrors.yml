@@ -16,15 +16,16 @@
 #  2. Exercise the GridSettings field validator (width + offset > column
 #     count) by opening the column edit form and saving an invalid
 #     combination.
-#
-# Top-down ordering: parents before children. Auto-scaffolding suppressed by FixtureLoader.
 
 Page:
+  '@published': true
   e2e_page:
     Title: 'E2E Validation Errors Test Page'
     URLSegment: 'e2e-validation-errors'
+    Sort: 1
 
 WeDevelop\Grid\Model\Section:
+  '@published': true
   section_alpha:
     Title: 'Section Alpha'
     Sort: 1
@@ -37,6 +38,7 @@ WeDevelop\Grid\Model\Section:
     Parent: =>Page.e2e_page
 
 WeDevelop\Grid\Model\Row:
+  '@published': true
   row_alpha_1:
     Title: 'Row Alpha-1'
     Sort: 1
@@ -47,6 +49,7 @@ WeDevelop\Grid\Model\Row:
     Parent: =>WeDevelop\Grid\Model\Section.section_beta
 
 WeDevelop\Grid\Model\Column:
+  '@published': true
   col_alpha_1:
     Title: 'Column Alpha-1'
     Sort: 1

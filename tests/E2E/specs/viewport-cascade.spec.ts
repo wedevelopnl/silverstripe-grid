@@ -29,9 +29,9 @@ test.describe('Viewport override resolution (isolated strategy)', () => {
   })
 
   test('an override at one viewport does not bleed into siblings', async ({ page }) => {
-    const fixture = await loadFixture(page.request, 'viewport-cascade')
+    const fixture = await loadFixture(page.request, 'ViewportCascade.yml')
 
-    await page.goto(`/admin/pages/edit/show/${fixture.pageId}`)
+    await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_page']}`)
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
 
     const adapter = await readAdapterConfig(page)
