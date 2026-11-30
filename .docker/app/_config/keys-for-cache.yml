@@ -1,0 +1,19 @@
+---
+Name: app-grid-keys-for-cache
+After: kfc-cache
+Only:
+  moduleexists: silverstripe-terraformers/keys-for-cache
+  envvarset: TEST_TOKEN
+---
+# Gives every paratest worker its own keys-for-cache cache. Each worker runs
+# Graph::flush() at start, which clear()s the cache and then writes and re-reads
+# it; with one cache shared by all workers, another worker's clear() can land
+# between the write and the read, and the null it reads fails Graph's typed
+# properties ("SapphireTest failed to bootstrap!"). TEST_TOKEN is the worker's
+# number, set by paratest. The config cache ignores env vars, so a process
+# outside paratest that reuses a test-built config gets an empty namespace:
+# still a cache of its own.
+SilverStripe\Core\Injector\Injector:
+  Psr\SimpleCache\CacheInterface.KeysForCache:
+    constructor:
+      namespace: '`TEST_TOKEN`'
