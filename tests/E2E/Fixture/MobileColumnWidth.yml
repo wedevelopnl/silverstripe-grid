@@ -21,16 +21,16 @@
 # against the adapter.
 #
 # Published so the spec can assert the frontend's real, CSS-resolved geometry.
-#
-# Top-down ordering: parents before children. Auto-scaffolding is
-# suppressed by FixtureLoader.
 
 Page:
+  '@published': true
   e2e_page:
     Title: 'E2E Mobile Column Width Test Page'
     URLSegment: 'e2e-mobile-column-width'
+    Sort: 1
 
 WeDevelop\Grid\Model\Section:
+  '@published': true
   section1:
     Title: 'Width Section'
     Sort: 1
@@ -38,12 +38,14 @@ WeDevelop\Grid\Model\Section:
     Parent: =>Page.e2e_page
 
 WeDevelop\Grid\Model\Row:
+  '@published': true
   row1:
     Title: 'Width Row'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Section.section1
 
 WeDevelop\Grid\Model\Column:
+  '@published': true
   col1:
     Title: 'Left Column'
     Sort: 1
@@ -58,6 +60,7 @@ WeDevelop\Grid\Model\Column:
 # ShowTitle defaults to 0, so each element opts in explicitly — the spec waits on
 # the rendered title to know the frontend has painted before it measures.
 WeDevelop\Grid\Model\ContentElement:
+  '@published': true
   leaf1:
     Title: 'Content element 1'
     ShowTitle: 1
