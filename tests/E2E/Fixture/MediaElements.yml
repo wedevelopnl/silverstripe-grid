@@ -2,19 +2,19 @@
 #
 # Structure:
 #   Page → Section → Row → Column → 2 ContentElements
-#     - media_element: MediaType='image', image attached via post-action
+#     - media_element: MediaType='image', with the test image
 #     - text_element: plain text (side-by-side layout context)
-#
-# Top-down ordering: parents before children. FixtureLoader suppresses auto-scaffolding.
-# All pages use the 'e2e-' URLSegment prefix for cleanup identification.
 
 Page:
+  '@published': true
   e2e_page:
     Title: 'E2E Media Elements Page'
     URLSegment: 'e2e-media-elements'
+    Sort: 1
 
 # --- Section (into page) ---
 WeDevelop\Grid\Model\Section:
+  '@published': true
   media_section:
     Title: 'Media Section'
     ShowTitle: 1
@@ -25,6 +25,7 @@ WeDevelop\Grid\Model\Section:
 
 # --- Row (into section) ---
 WeDevelop\Grid\Model\Row:
+  '@published': true
   media_row:
     Title: 'Media Row'
     Sort: 1
@@ -32,6 +33,7 @@ WeDevelop\Grid\Model\Row:
 
 # --- Column (into row) ---
 WeDevelop\Grid\Model\Column:
+  '@published': true
   media_col:
     Title: 'Media Column'
     Sort: 1
@@ -40,14 +42,32 @@ WeDevelop\Grid\Model\Column:
 
 # --- Leaves (into column) ---
 WeDevelop\Grid\Model\ContentElement:
+  '@published': true
   media_element:
     Title: 'Media Element'
     HTML: '<p>Media element body content</p>'
     MediaType: image
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Column.media_col
+    MediaImage: =>SilverStripe\Assets\Image.test_image
   text_element:
     Title: 'Text Element'
     HTML: '<p>Text element body content</p>'
     Sort: 2
     Parent: =>WeDevelop\Grid\Model\Column.media_col
+
+# Its own folder, never Uploads/: the loader refuses a name the site already
+# has, and a database that ran the 0.2 loader holds Uploads/test-image.png.
+SilverStripe\Assets\Folder:
+  '@published': true
+  e2e_images:
+    Name: e2e-fixture-images
+    Title: e2e-fixture-images
+
+SilverStripe\Assets\Image:
+  '@published': true
+  test_image:
+    Name: test-image.png
+    Title: 'test image'
+    Parent: =>SilverStripe\Assets\Folder.e2e_images
+    '@source': assets/test-image.png

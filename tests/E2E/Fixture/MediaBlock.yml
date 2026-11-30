@@ -2,17 +2,18 @@
 #
 # Structure:
 #   Page → Section → Row → 2 Columns
-#     - media_col: one MediaElement, image attached via post-action
+#     - media_col: one MediaElement, with the test image
 #     - empty_col: no elements (target for adding a Media block from the picker)
-#
-# Top-down ordering: parents before children. FixtureLoader suppresses auto-scaffolding.
 
 Page:
+  '@published': true
   e2e_page:
     Title: 'E2E Media Block Page'
     URLSegment: 'e2e-media-block'
+    Sort: 1
 
 WeDevelop\Grid\Model\Section:
+  '@published': true
   media_section:
     Title: 'Media Section'
     Sort: 1
@@ -20,12 +21,14 @@ WeDevelop\Grid\Model\Section:
     Parent: =>Page.e2e_page
 
 WeDevelop\Grid\Model\Row:
+  '@published': true
   media_row:
     Title: 'Media Row'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Section.media_section
 
 WeDevelop\Grid\Model\Column:
+  '@published': true
   media_col:
     Title: 'Media Column'
     Sort: 1
@@ -38,8 +41,26 @@ WeDevelop\Grid\Model\Column:
     GridSettings: '{"default":{"width":6,"offset":0,"visible":true},"overrides":{}}'
 
 WeDevelop\Grid\Model\MediaElement:
+  '@published': true
   media_block:
     Title: 'Hero Image'
     MediaType: image
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Column.media_col
+    MediaImage: =>SilverStripe\Assets\Image.test_image
+
+# Its own folder, never Uploads/: the loader refuses a name the site already
+# has, and a database that ran the 0.2 loader holds Uploads/test-image.png.
+SilverStripe\Assets\Folder:
+  '@published': true
+  e2e_images:
+    Name: e2e-fixture-images
+    Title: e2e-fixture-images
+
+SilverStripe\Assets\Image:
+  '@published': true
+  test_image:
+    Name: test-image.png
+    Title: 'test image'
+    Parent: =>SilverStripe\Assets\Folder.e2e_images
+    '@source': assets/test-image.png

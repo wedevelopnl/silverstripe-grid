@@ -10,8 +10,8 @@ test.describe('Media elements', () => {
   test('content editor configures media layout and verifies frontend rendering', async ({
     page,
   }) => {
-    const fixture = await loadFixture(page.request, 'media-elements')
-    await page.goto(`/admin/pages/edit/show/${fixture.pageId}`)
+    const fixture = await loadFixture(page.request, 'MediaElements.yml')
+    await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_page']}`)
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
 
     await test.step('Verify fixture loaded with image attached', async () => {
@@ -170,7 +170,7 @@ test.describe('Media elements', () => {
     })
 
     await test.step('Verify frontend rendering with media layout', async () => {
-      const liveUrl = fixture.pageUrl.split('?')[0]
+      const liveUrl = '/e2e-media-elements'
       await page.goto(liveUrl)
 
       // The image is what the visitor sees — locate it by its accessible role
@@ -200,8 +200,8 @@ test.describe('Media elements', () => {
   test('content editor adds a media block, captions its image and sees it on the live page', async ({
     page,
   }) => {
-    const fixture = await loadFixture(page.request, 'media-block')
-    await page.goto(`/admin/pages/edit/show/${fixture.pageId}`)
+    const fixture = await loadFixture(page.request, 'MediaBlock.yml')
+    await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_page']}`)
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
 
     const elementCards = page.getByTestId('element-card')
@@ -262,7 +262,7 @@ test.describe('Media elements', () => {
     })
 
     await test.step('The live page shows the captioned image', async () => {
-      await page.goto(fixture.pageUrl.split('?')[0])
+      await page.goto('/e2e-media-block')
 
       const img = page.getByRole('img', { name: 'Harbour at dusk', exact: true })
       await expect(img).toBeVisible()
