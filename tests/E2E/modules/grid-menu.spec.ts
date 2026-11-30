@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { type FixtureLoadResponse, loadFixture, resetFixtures } from '../helpers/fixtures'
+import { type FixtureIds, loadFixture, resetFixtures } from '../helpers/fixtures'
 import { openMenu } from '../helpers/toolbar'
 
 const CONTENT_ELEMENT = 'WeDevelop\\Grid\\Model\\ContentElement'
@@ -10,10 +10,10 @@ test.afterAll(async ({ request }) => {
 })
 
 test.describe('Admin toolbar Grid menu', () => {
-  let fixture: FixtureLoadResponse
+  let fixture: FixtureIds
 
   test.beforeEach(async ({ page }) => {
-    fixture = await loadFixture(page.request, 'grid-page')
+    fixture = await loadFixture(page.request, 'GridPage.yml')
     await page.goto('/e2e-grid')
   })
 
@@ -61,7 +61,7 @@ test.describe('Admin toolbar Grid menu', () => {
 
   test("an element's link opens its editor in the page's grid", async ({ page, context }) => {
     const menu = await openMenu(page, 'GridMenu')
-    const introId = fixture.fixtureMap[CONTENT_ELEMENT]?.intro
+    const introId = fixture[`${CONTENT_ELEMENT}.intro`]
 
     const tab = context.waitForEvent('page')
     await menu.getByRole('link', { name: 'Intro' }).click()
@@ -77,7 +77,7 @@ test.describe('Admin toolbar Grid menu', () => {
     context,
   }) => {
     const menu = await openMenu(page, 'GridMenu')
-    const blockId = fixture.fixtureMap[SHARED_BLOCK]?.e2e_banner
+    const blockId = fixture[`${SHARED_BLOCK}.e2e_banner`]
     const link = menu.getByRole('link', { name: 'Banner' })
     const href = (await link.getAttribute('href')) ?? ''
 
@@ -93,7 +93,7 @@ test.describe('Admin toolbar Grid menu', () => {
 })
 
 test('a multi-zone page lists every zone under its own heading', async ({ page }) => {
-  await loadFixture(page.request, 'multi-zone')
+  await loadFixture(page.request, 'MultiZone.yml')
   await page.goto('/e2e-multi-zone')
 
   const menu = await openMenu(page, 'GridMenu')

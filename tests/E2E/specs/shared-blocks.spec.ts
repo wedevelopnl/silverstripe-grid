@@ -63,9 +63,9 @@ test.describe('Shared blocks', () => {
   })
 
   test('one block, edited once, reflected on every page that places it', async ({ page }) => {
-    const fixture = await loadFixture(page.request, 'shared-blocks')
-    const pageAId = fixture.fixtureMap.Page.e2e_shared_a
-    const pageBId = fixture.fixtureMap.Page.e2e_shared_b
+    const fixture = await loadFixture(page.request, 'SharedBlocks.yml')
+    const pageAId = fixture['Page.e2e_shared_a']
+    const pageBId = fixture['Page.e2e_shared_b']
 
     const frame = page.getByTestId('shared-block-frame')
 
@@ -118,9 +118,9 @@ test.describe('Shared blocks', () => {
   test('placing a block from the picker, then detaching it back into the page', async ({
     page,
   }) => {
-    const fixture = await loadFixture(page.request, 'shared-blocks')
-    const pageBId = fixture.fixtureMap.Page.e2e_shared_b
-    const blockId = fixture.fixtureMap['WeDevelop\\Grid\\Model\\SharedBlock'].block1
+    const fixture = await loadFixture(page.request, 'SharedBlocks.yml')
+    const pageBId = fixture['Page.e2e_shared_b']
+    const blockId = fixture['WeDevelop\\Grid\\Model\\SharedBlock.block1']
 
     await page.goto(`/admin/pages/edit/show/${pageBId}`)
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
@@ -178,10 +178,10 @@ test.describe('Shared blocks', () => {
   })
 
   test('deleting a block from the library, keeping the content on every page', async ({ page }) => {
-    const fixture = await loadFixture(page.request, 'shared-blocks')
-    const pageAId = fixture.fixtureMap.Page.e2e_shared_a
-    const pageBId = fixture.fixtureMap.Page.e2e_shared_b
-    const blockId = fixture.fixtureMap['WeDevelop\\Grid\\Model\\SharedBlock'].block1
+    const fixture = await loadFixture(page.request, 'SharedBlocks.yml')
+    const pageAId = fixture['Page.e2e_shared_a']
+    const pageBId = fixture['Page.e2e_shared_b']
+    const blockId = fixture['WeDevelop\\Grid\\Model\\SharedBlock.block1']
 
     await test.step('the library offers both outcomes and states the reach', async () => {
       await openLibraryBlockActions(page, blockId)
@@ -219,10 +219,10 @@ test.describe('Shared blocks', () => {
   })
 
   test('deleting a block from the library, removing the content everywhere', async ({ page }) => {
-    const fixture = await loadFixture(page.request, 'shared-blocks')
-    const pageAId = fixture.fixtureMap.Page.e2e_shared_a
-    const pageBId = fixture.fixtureMap.Page.e2e_shared_b
-    const blockId = fixture.fixtureMap['WeDevelop\\Grid\\Model\\SharedBlock'].block1
+    const fixture = await loadFixture(page.request, 'SharedBlocks.yml')
+    const pageAId = fixture['Page.e2e_shared_a']
+    const pageBId = fixture['Page.e2e_shared_b']
+    const blockId = fixture['WeDevelop\\Grid\\Model\\SharedBlock.block1']
 
     await test.step('choosing to remove the content deletes the block and returns to the library', async () => {
       await openLibraryBlockActions(page, blockId)
@@ -263,8 +263,8 @@ test.describe('Shared blocks', () => {
   })
 
   test('content cannot be dragged across the shared boundary', async ({ page }) => {
-    const fixture = await loadFixture(page.request, 'shared-blocks')
-    const pageAId = fixture.fixtureMap.Page.e2e_shared_a
+    const fixture = await loadFixture(page.request, 'SharedBlocks.yml')
+    const pageAId = fixture['Page.e2e_shared_a']
 
     await page.goto(`/admin/pages/edit/show/${pageAId}`)
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
@@ -297,9 +297,9 @@ test.describe('Shared blocks', () => {
 
   test('an element inside a block offers no convert action', async ({ page }) => {
     // Mirrors the server's no-nesting rule.
-    const fixture = await loadFixture(page.request, 'shared-blocks')
+    const fixture = await loadFixture(page.request, 'SharedBlocks.yml')
 
-    await page.goto(`/admin/pages/edit/show/${fixture.fixtureMap.Page.e2e_shared_a}`)
+    await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_shared_a']}`)
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
 
     // Scoped to the section's OWN header — the block body nests further
@@ -329,9 +329,9 @@ test.describe('Shared blocks', () => {
   test('a placed block is read-only on the page, its controls on the frame', async ({ page }) => {
     // Editing shared content happens in the library, where the reach of a
     // change is explicit — the page shows it, but does not edit it inline.
-    const fixture = await loadFixture(page.request, 'shared-blocks')
+    const fixture = await loadFixture(page.request, 'SharedBlocks.yml')
 
-    await page.goto(`/admin/pages/edit/show/${fixture.fixtureMap.Page.e2e_shared_a}`)
+    await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_shared_a']}`)
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
 
     const frame = page.getByTestId('shared-block-frame')
@@ -363,16 +363,16 @@ test.describe('Shared blocks', () => {
     await expect(placementToolbar.locator('button')).toHaveCount(3)
 
     await placementToolbar.getByTestId('element-action-edit').click()
-    const blockId = fixture.fixtureMap['WeDevelop\\Grid\\Model\\SharedBlock'].block1
+    const blockId = fixture['WeDevelop\\Grid\\Model\\SharedBlock.block1']
     await expect(page).toHaveURL(new RegExp(`/item/${blockId}/`))
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
     await expect(page.getByTestId('grid-editor-canvas')).toContainText('Shared Banner Text')
   })
 
   test('removing a placement takes the block off this page only', async ({ page }) => {
-    const fixture = await loadFixture(page.request, 'shared-blocks')
-    const pageAId = fixture.fixtureMap.Page.e2e_shared_a
-    const pageBId = fixture.fixtureMap.Page.e2e_shared_b
+    const fixture = await loadFixture(page.request, 'SharedBlocks.yml')
+    const pageAId = fixture['Page.e2e_shared_a']
+    const pageBId = fixture['Page.e2e_shared_b']
 
     await test.step('remove the placement from page A via the frame toolbar', async () => {
       await page.goto(`/admin/pages/edit/show/${pageAId}`)
@@ -405,10 +405,10 @@ test.describe('Shared blocks', () => {
     // Before this change a populated row offered no shared route at all — the
     // only affordance was the empty-state add button, which such a row never
     // renders.
-    const fixture = await loadFixture(page.request, 'shared-blocks')
-    const cardBlockId = fixture.fixtureMap['WeDevelop\\Grid\\Model\\SharedBlock'].block2
+    const fixture = await loadFixture(page.request, 'SharedBlocks.yml')
+    const cardBlockId = fixture['WeDevelop\\Grid\\Model\\SharedBlock.block2']
 
-    await page.goto(`/admin/pages/edit/show/${fixture.fixtureMap.Page.e2e_shared_c}`)
+    await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_shared_c']}`)
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
 
     const row = populatedRow(page)
@@ -437,9 +437,9 @@ test.describe('Shared blocks', () => {
     // while a flyout is open, the menu is cut off at the section's bottom edge
     // and the item cannot be clicked at all. A real mouse click is the point —
     // a keyboard activation passes even while the menu is clipped.
-    const fixture = await loadFixture(page.request, 'shared-blocks')
+    const fixture = await loadFixture(page.request, 'SharedBlocks.yml')
 
-    await page.goto(`/admin/pages/edit/show/${fixture.fixtureMap.Page.e2e_shared_c}`)
+    await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_shared_c']}`)
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
 
     const section = page.getByTestId('section-block').filter({ hasText: 'Local Section C' })
@@ -585,9 +585,9 @@ test.describe('Shared blocks', () => {
   test('the blooming gutter handle still accepts a column drop', async ({ page }) => {
     // The handle grows 24 -> 44px on hover, inside the gutter the collision
     // system measures. Guards the risk accepted in the design spec.
-    const fixture = await loadFixture(page.request, 'shared-blocks')
+    const fixture = await loadFixture(page.request, 'SharedBlocks.yml')
 
-    await page.goto(`/admin/pages/edit/show/${fixture.fixtureMap.Page.e2e_shared_c}`)
+    await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_shared_c']}`)
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
 
     const row = populatedRow(page)

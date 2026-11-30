@@ -15,28 +15,30 @@
 # The last section carries the versioned states (one draft-only block, one
 # modified block) so the status badges appear in a screenshot without
 # cluttering the sections used for the README hero shot.
-#
-# Top-down ordering: parents before children. Auto-scaffolding suppressed by
-# FixtureLoader. The 'e2e-' URLSegment prefix is what reset() keys cleanup on.
 
 Page:
   e2e_page:
     Title: 'Home'
     URLSegment: 'e2e-docs-home'
-  # Declared AFTER the home page on purpose: the fixture endpoint opens the
-  # first page of the first SiteTree class it finds, so every existing capture
-  # keeps landing on Home. This page exists only to give the library shots a
-  # block with real usage behind it — a block's delete form offers the two-mode
-  # choice only while something places it, and the read-only frame needs a
-  # placement to be a frame at all.
+    Sort: 1
+    '@published': true
+  # Exists only to give the library shots a block with real usage behind it —
+  # a block's delete form offers the two-mode choice only while something
+  # places it, and the read-only frame needs a placement to be a frame at all.
+  # Published so it carries no DRAFT badge in the page tree behind the
+  # README's full-window capture.
   e2e_placement_page:
     Title: 'Newsletter'
     URLSegment: 'e2e-docs-newsletter'
+    Sort: 2
+    '@published': true
 
 # --- Shared block library ---
 # Section-rooted, and deliberately NOT placed on the page: it exists so the
 # placement caret's menu has something real behind it in the screenshot, while
 # the page's own structure — and every other capture — stays unchanged.
+# Draft-only with its subtree, so the frame capture shows the "Not published
+# yet" marker.
 WeDevelop\Grid\Model\SharedBlock:
   cta_block:
     Title: 'Newsletter call to action'
@@ -52,16 +54,19 @@ WeDevelop\Grid\Model\Section:
     Sort: 1
     Zone: main
     Parent: =>Page.e2e_page
+    '@published': true
   services_section:
     Title: 'What we do'
     Sort: 2
     Zone: main
     Parent: =>Page.e2e_page
+    '@published': true
   contact_section:
     Title: 'Get in touch'
     Sort: 3
     Zone: main
     Parent: =>Page.e2e_page
+    '@published': true
 
 # --- Rows (into sections) ---
 WeDevelop\Grid\Model\Row:
@@ -73,18 +78,22 @@ WeDevelop\Grid\Model\Row:
     Title: 'Banner'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Section.hero_section
+    '@published': true
   intro_row:
     Title: 'Introduction'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Section.services_section
+    '@published': true
   cards_row:
     Title: 'Service cards'
     Sort: 2
     Parent: =>WeDevelop\Grid\Model\Section.services_section
+    '@published': true
   contact_row:
     Title: 'Details'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Section.contact_section
+    '@published': true
 
 # --- Columns (into rows) ---
 WeDevelop\Grid\Model\Column:
@@ -98,36 +107,43 @@ WeDevelop\Grid\Model\Column:
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Row.hero_row
     GridSettings: '{"default":{"width":12,"offset":0,"visible":true},"overrides":{}}'
+    '@published': true
   intro_col:
     Title: 'Centred intro'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Row.intro_row
     GridSettings: '{"default":{"width":8,"offset":2,"visible":true},"overrides":{"xs":{"width":12,"offset":0,"visible":true}}}'
+    '@published': true
   card_design_col:
     Title: 'Design'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Row.cards_row
     GridSettings: '{"default":{"width":4,"offset":0,"visible":true},"overrides":{"xs":{"width":12,"offset":0,"visible":true}}}'
+    '@published': true
   card_build_col:
     Title: 'Build'
     Sort: 2
     Parent: =>WeDevelop\Grid\Model\Row.cards_row
     GridSettings: '{"default":{"width":4,"offset":0,"visible":true},"overrides":{"xs":{"width":12,"offset":0,"visible":true}}}'
+    '@published': true
   card_support_col:
     Title: 'Support'
     Sort: 3
     Parent: =>WeDevelop\Grid\Model\Row.cards_row
     GridSettings: '{"default":{"width":4,"offset":0,"visible":true},"overrides":{"xs":{"width":12,"offset":0,"visible":true}}}'
+    '@published': true
   contact_text_col:
     Title: 'Contact text'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Row.contact_row
     GridSettings: '{"default":{"width":7,"offset":0,"visible":true},"overrides":{}}'
+    '@published': true
   contact_aside_col:
     Title: 'Office details'
     Sort: 2
     Parent: =>WeDevelop\Grid\Model\Row.contact_row
     GridSettings: '{"default":{"width":5,"offset":0,"visible":true},"overrides":{"xs":{"width":12,"offset":0,"visible":false}}}'
+    '@published': true
 
 # --- Content blocks (into columns) ---
 WeDevelop\Grid\Model\ContentElement:
@@ -141,31 +157,37 @@ WeDevelop\Grid\Model\ContentElement:
     HTML: '<p>Give editors a real layout tool without handing them a page builder they can break.</p>'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Column.hero_col
+    '@published': true
   intro_block:
     Title: 'Introduction'
     HTML: '<p>We design, build and maintain content-heavy websites for organisations that publish every day.</p>'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Column.intro_col
+    '@published': true
   design_block:
     Title: 'Design'
     HTML: '<p>Research, wireframes and a design system your team can extend.</p>'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Column.card_design_col
+    '@published': true
   build_block:
     Title: 'Build'
     HTML: '<p>Accessible front-end and a CMS your editors actually enjoy using.</p>'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Column.card_build_col
+    '@published': true
   support_block:
     Title: 'Support'
     HTML: '<p>Monitoring, security updates and a support desk with a real SLA.</p>'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Column.card_support_col
+    '@published': true
   contact_intro_block:
     Title: 'Say hello'
     HTML: '<p>Tell us about the project and we will get back to you within two working days.</p>'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Column.contact_text_col
+    '@published': true
   opening_hours_block:
     Title: 'Opening hours'
     HTML: '<p>Weekdays from 09:00 to 17:30.</p>'
@@ -176,6 +198,9 @@ WeDevelop\Grid\Model\ContentElement:
     HTML: '<p>Stationsplein 1, Utrecht.</p>'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Column.contact_aside_col
+    '@published': true
+    '@draft':
+      Title: 'Office and parking'
 
 # --- The placement (onto the second page, never onto Home) ---
 WeDevelop\Grid\Model\SharedBlockReference:
@@ -185,3 +210,4 @@ WeDevelop\Grid\Model\SharedBlockReference:
     Zone: main
     Block: =>WeDevelop\Grid\Model\SharedBlock.cta_block
     Parent: =>Page.e2e_placement_page
+    '@published': true

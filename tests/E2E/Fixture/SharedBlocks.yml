@@ -1,10 +1,18 @@
+# Pages A and B are published with what they hold; page C and both blocks are
+# draft-only. Publishing a page never publishes a block it places: the
+# placement owns nothing.
+
 Page:
   e2e_shared_a:
     Title: 'E2E Shared Blocks A'
     URLSegment: 'e2e-shared-blocks-a'
+    Sort: 1
+    '@published': true
   e2e_shared_b:
     Title: 'E2E Shared Blocks B'
     URLSegment: 'e2e-shared-blocks-b'
+    Sort: 2
+    '@published': true
   # Its own page for the populated-row placement tests. Page A cannot host them:
   # the boundary-drag test asserts that dragging over the shared frame fires no
   # reorder at all, and any extra content on that page moves the pointer path
@@ -12,6 +20,7 @@ Page:
   e2e_shared_c:
     Title: 'E2E Shared Blocks C'
     URLSegment: 'e2e-shared-blocks-c'
+    Sort: 3
 
 WeDevelop\Grid\Model\SharedBlock:
   block1:
@@ -31,6 +40,7 @@ WeDevelop\Grid\Model\Section:
     Sort: 1
     Zone: main
     Parent: =>Page.e2e_shared_a
+    '@published': true
   local_section_c:
     Title: 'Local Section C'
     Sort: 1
@@ -46,6 +56,7 @@ WeDevelop\Grid\Model\Row:
     Title: 'Local Row A'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Section.local_section_a
+    '@published': true
   local_row_c:
     Title: 'Local Row C'
     Sort: 1
@@ -68,6 +79,7 @@ WeDevelop\Grid\Model\Column:
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Row.local_row_a
     GridSettings: '{"default":{"width":12,"offset":0,"visible":true},"overrides":{}}'
+    '@published': true
   # Two columns, so the row has an internal gutter — the between-placement
   # insert handle only exists between adjacent columns.
   local_col_c1:
@@ -94,6 +106,7 @@ WeDevelop\Grid\Model\ContentElement:
     Title: 'Local Text A'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Column.local_col_a
+    '@published': true
   local_leaf_c:
     Title: 'Local Text C'
     Sort: 1
@@ -107,9 +120,11 @@ WeDevelop\Grid\Model\SharedBlockReference:
     Zone: main
     Block: =>WeDevelop\Grid\Model\SharedBlock.block1
     Parent: =>Page.e2e_shared_a
+    '@published': true
   ref_b:
     Title: 'Shared Banner'
     Sort: 1
     Zone: main
     Block: =>WeDevelop\Grid\Model\SharedBlock.block1
     Parent: =>Page.e2e_shared_b
+    '@published': true

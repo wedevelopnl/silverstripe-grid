@@ -1,20 +1,21 @@
 # E2E fixture for the userforms Form element. Needs silverstripe/userforms, so
-# it is registered only in the optional-modules testbed (_config/dev.yml,
-# grid-dev-userforms) and loaded only by the specs under tests/E2E/modules/.
+# only the specs under tests/E2E/modules/ load it, against the optional-modules
+# testbed: the base one refuses it for the unknown classes.
 #
 # Structure:
 #   Page → Section → Row → Column
 #     ContentElement: copy beside the form, proving the host page is rendered
 #     UserFormElement: one required text field, no "After submitting, go to" page
-#
-# Top-down ordering: parents before children. FixtureLoader suppresses auto-scaffolding.
 
 Page:
+  '@published': true
   e2e_page:
     Title: 'E2E Contact Page'
     URLSegment: 'e2e-contact'
+    Sort: 1
 
 WeDevelop\Grid\Model\Section:
+  '@published': true
   contact_section:
     Title: 'Contact Section'
     Sort: 1
@@ -22,12 +23,14 @@ WeDevelop\Grid\Model\Section:
     Parent: =>Page.e2e_page
 
 WeDevelop\Grid\Model\Row:
+  '@published': true
   contact_row:
     Title: 'Contact Row'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Section.contact_section
 
 WeDevelop\Grid\Model\Column:
+  '@published': true
   contact_col:
     Title: 'Contact Column'
     Sort: 1
@@ -35,6 +38,7 @@ WeDevelop\Grid\Model\Column:
     GridSettings: '{"default":{"width":12,"offset":0,"visible":true},"overrides":{}}'
 
 WeDevelop\Grid\Model\ContentElement:
+  '@published': true
   intro:
     Title: 'Opening hours'
     HTML: '<p>We answer every message on weekdays.</p>'
@@ -42,6 +46,7 @@ WeDevelop\Grid\Model\ContentElement:
     Parent: =>WeDevelop\Grid\Model\Column.contact_col
 
 WeDevelop\Grid\UserForms\UserFormElement:
+  '@published': true
   contact_form:
     Title: 'Contact form'
     Sort: 2
@@ -50,6 +55,7 @@ WeDevelop\Grid\UserForms\UserFormElement:
     Parent: =>WeDevelop\Grid\Model\Column.contact_col
 
 SilverStripe\UserForms\Model\EditableFormField\EditableTextField:
+  '@published': true
   name_field:
     Name: 'EditableTextField_name'
     Title: 'Your name'

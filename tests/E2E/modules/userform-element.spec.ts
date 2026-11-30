@@ -12,9 +12,9 @@ test.describe('Form element', () => {
   test('visitor completes the form and reads the on-complete message on the same page', async ({
     page,
   }) => {
-    await loadFixture(page.request, 'userform-element')
-    // Not fixture.pageUrl: the loader builds it on DRAFT (?stage=Stage), which
-    // sends an anonymous visitor to the login form.
+    await loadFixture(page.request, 'UserFormElement.yml')
+    // The live address: the draft one (?stage=Stage) sends an anonymous
+    // visitor to the login form.
     await page.goto('/e2e-contact')
 
     const nameField = page.getByRole('textbox', { name: 'Your name', exact: true })

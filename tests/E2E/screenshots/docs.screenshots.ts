@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from '@playwright/test'
 import { readAdapterConfig } from '../helpers/adapter'
-import { type FixtureLoadResponse, loadAndNavigate } from '../helpers/fixtures'
+import { type FixtureIds, loadAndNavigate } from '../helpers/fixtures'
 import { openMenu } from '../helpers/toolbar'
 
 /** The Shared blocks admin's model segment, as it appears in its URLs. */
@@ -11,7 +11,7 @@ const BLOCK_MODEL = 'WeDevelop-Grid-Model-SharedBlock'
  * docs/usage/shared-blocks.md and docs/usage/templates.md.
  *
  * Run with `npm run docs:screenshots` (not part of `task test-e2e` — see
- * playwright.docs.config.ts). Every capture comes from the `docs-page`
+ * playwright.docs.config.ts). Every capture comes from the DocsPage.yml
  * fixture, so re-running after a UI change refreshes all images consistently.
  * These are captures, not assertions: the expect() calls exist only to wait
  * for the UI to settle before the shutter.
@@ -44,8 +44,8 @@ const TALL = { width: 1500, height: 1400 }
  * so the value has to be set against a loaded CMS origin and picked up by a
  * reload.
  */
-async function openDocsPage(page: Page): Promise<FixtureLoadResponse> {
-  const fixture = await loadAndNavigate(page, 'docs-page')
+async function openDocsPage(page: Page): Promise<FixtureIds> {
+  const fixture = await loadAndNavigate(page, 'DocsPage.yml', 'Page.e2e_page')
   await page.evaluate(() => {
     window.localStorage.setItem('cms-preview-state-mode', 'content')
   })
@@ -60,14 +60,14 @@ async function openDocsPage(page: Page): Promise<FixtureLoadResponse> {
 /**
  * Open the second fixture page — the one carrying the placement — in the CMS.
  *
- * `loadAndNavigate` always opens the fixture's first page, so the placement
- * page is reached by id afterwards. The preview panel is already closed by
+ * `openDocsPage` opens Home, so the placement page is reached by id
+ * afterwards. The preview panel is already closed by
  * then: the setting is per-origin in localStorage, not per-page.
  */
 async function openPlacementPage(page: Page): Promise<void> {
   const fixture = await openDocsPage(page)
 
-  await page.goto(`/admin/pages/edit/show/${String(fixture.fixtureMap.Page.e2e_placement_page)}`)
+  await page.goto(`/admin/pages/edit/show/${String(fixture['Page.e2e_placement_page'])}`)
   await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
   await expect(page.getByTestId('shared-block-frame')).toBeVisible()
 }
@@ -269,7 +269,7 @@ test('shared block frame', async ({ page }) => {
 test('shared block delete modes', async ({ page }) => {
   await page.setViewportSize(TALL)
   const fixture = await openDocsPage(page)
-  const blockId = String(fixture.fixtureMap['WeDevelop\\Grid\\Model\\SharedBlock'].cta_block)
+  const blockId = String(fixture['WeDevelop\\Grid\\Model\\SharedBlock.cta_block'])
 
   await page.goto(
     `/admin/shared-blocks/${BLOCK_MODEL}/EditForm/field/${BLOCK_MODEL}/item/${blockId}/edit`,
