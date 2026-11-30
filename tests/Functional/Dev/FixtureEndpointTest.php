@@ -11,10 +11,14 @@ use SilverStripe\Assets\Dev\TestAssetStore;
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Dev\FunctionalTest;
+use SilverStripe\ORM\DataObject;
 use SilverStripe\Versioned\Versioned;
 use SilverStripe\View\Parsers\URLSegmentFilter;
 use Symfony\Component\Yaml\Yaml;
 use WeDevelop\Fixtures\FixtureLoader;
+use WeDevelop\Grid\Model\ContentElement;
+use WeDevelop\Grid\Model\GridElement;
+use WeDevelop\Grid\Model\Row;
 use WeDevelop\Grid\Model\Section;
 use WeDevelop\Grid\Model\SharedBlock;
 use WeDevelop\Grid\Model\SharedBlockReference;
@@ -39,6 +43,24 @@ final class FixtureEndpointTest extends FunctionalTest
 
     /** The specs' address for tests/E2E/Fixture/, relative to the harness project root. */
     private const string FIXTURE_PATH = 'vendor/wedevelopnl/silverstripe-grid/tests/E2E/Fixture';
+
+    /**
+     * The elements a fixture deliberately keeps off the live state of their
+     * parent: draft-only under a live parent, or live with a draft change
+     * (`Class.identifier` => the field that differs).
+     *
+     * @var array<string, array{draftOnly?: list<string>, modified?: array<string, string>}>
+     */
+    private const array STAGE_EXCEPTIONS = [
+        'ComplexPage.yml' => [
+            'draftOnly' => [Section::class . '.section2', ContentElement::class . '.draft_leaf'],
+            'modified' => [Row::class . '.row1' => 'Title', ContentElement::class . '.modified_leaf' => 'Title'],
+        ],
+        'DocsPage.yml' => [
+            'draftOnly' => [ContentElement::class . '.opening_hours_block'],
+            'modified' => [ContentElement::class . '.office_block' => 'Title'],
+        ],
+    ];
 
     protected function setUp(): void
     {
@@ -77,19 +99,46 @@ final class FixtureEndpointTest extends FunctionalTest
     #[DataProvider('fixtureFiles')]
     public function testFixtureLoadsThroughTheEndpoint(string $file): void
     {
-        $missing = array_filter(self::classesIn(self::fixtureDir() . '/' . $file), static fn (string $class): bool => !class_exists($class));
-        if ($missing !== []) {
-            self::markTestSkipped(sprintf('%s needs %s, not installed here', $file, implode(', ', $missing)));
+        self::assertNotEmpty($this->loadThroughEndpoint($file));
+    }
+
+    #[DataProvider('fixtureFiles')]
+    public function testFixtureElementIsLiveExactlyWhenItsParentIs(string $file): void
+    {
+        // Publish state is stated per record (`@published`), so a record that
+        // misses it loads fine and only turns up as draft-only under a live
+        // owner, far from its cause. Walking parent by parent covers every
+        // element; the stated exceptions are asserted in their own right.
+        $ids = $this->loadThroughEndpoint($file);
+        $draftOnly = self::STAGE_EXCEPTIONS[$file]['draftOnly'] ?? [];
+        $modified = self::STAGE_EXCEPTIONS[$file]['modified'] ?? [];
+
+        foreach ([...$draftOnly, ...array_keys($modified)] as $exception) {
+            self::assertArrayHasKey($exception, $ids, sprintf('%s states no record %s', $file, $exception));
         }
 
-        $response = $this->post(self::BASE_URL . '/load', ['file' => [self::FIXTURE_PATH . '/' . $file]]);
+        foreach ($ids as $key => $id) {
+            if (!is_a(explode('.', $key, 2)[0], GridElement::class, true)) {
+                continue;
+            }
 
-        self::assertSame(200, $response->getStatusCode(), (string) $response->getBody());
+            $draft = Versioned::get_by_stage(GridElement::class, Versioned::DRAFT)->byID($id);
+            self::assertNotNull($draft, sprintf('%s: %s is not on draft', $file, $key));
 
-        $json = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
-        self::assertIsArray($json);
-        self::assertTrue($json['success']);
-        self::assertNotEmpty($json['fixtures']);
+            $live = Versioned::get_by_stage(GridElement::class, Versioned::LIVE)->byID($id);
+            $expectLive = !in_array($key, $draftOnly, true) && self::isOnLive($draft->ParentClass, $draft->ParentID);
+            self::assertSame($expectLive, $live !== null, sprintf(
+                '%s: %s should %s on live',
+                $file,
+                $key,
+                $expectLive ? 'be' : 'not be',
+            ));
+
+            if (isset($modified[$key])) {
+                $field = $modified[$key];
+                self::assertNotSame($draft->{$field}, $live?->{$field}, sprintf('%s: %s.%s should differ between draft and live', $file, $key, $field));
+            }
+        }
     }
 
     public function testResetRemovesLoadedGridFixtures(): void
@@ -259,6 +308,39 @@ final class FixtureEndpointTest extends FunctionalTest
                 ),
             );
         }
+    }
+
+    /**
+     * POSTs one fixture file to the load endpoint, skipping the test when the
+     * file needs a module this testbed lacks.
+     *
+     * @return array<string, int> `Class.identifier` => record ID
+     */
+    private function loadThroughEndpoint(string $file): array
+    {
+        $missing = array_filter(self::classesIn(self::fixtureDir() . '/' . $file), static fn (string $class): bool => !class_exists($class));
+        if ($missing !== []) {
+            self::markTestSkipped(sprintf('%s needs %s, not installed here', $file, implode(', ', $missing)));
+        }
+
+        $response = $this->post(self::BASE_URL . '/load', ['file' => [self::FIXTURE_PATH . '/' . $file]]);
+
+        self::assertSame(200, $response->getStatusCode(), (string) $response->getBody());
+
+        $json = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($json);
+        self::assertTrue($json['success']);
+        self::assertIsArray($json['fixtures']);
+
+        /** @var array<string, int> */
+        return $json['fixtures'];
+    }
+
+    private static function isOnLive(string $class, int $id): bool
+    {
+        self::assertTrue(is_a($class, DataObject::class, true), sprintf('Parent class %s is not a DataObject', $class));
+
+        return Versioned::get_by_stage($class, Versioned::LIVE)->byID($id) !== null;
     }
 
     private static function fixtureDir(): string
