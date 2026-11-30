@@ -71,7 +71,7 @@ test.describe('Cross-column element drop — both directions', () => {
   })
 
   test('moves elements across columns in both directions', async ({ page }) => {
-    await loadAndNavigate(page, 'cross-column-element-drop')
+    await loadAndNavigate(page, 'CrossColumnElementDrop.yml', 'Page.e2e_page')
     const colA = getColumn(page, 'Col A')
     const colB = getColumn(page, 'Col B')
 
@@ -198,7 +198,7 @@ test.describe('Cross-column element drop — source depletion and cancel', () =>
     // Col A [A1]           →  Col A []
     // Col B [B1, B2, B3]  →  Col B [B1, *A1*, B2, B3]
     await test.step('Source depletion: move lone element to target', async () => {
-      await loadAndNavigate(page, 'cross-column-element-drop-single')
+      await loadAndNavigate(page, 'CrossColumnElementDropSingle.yml', 'Page.e2e_page')
       const colA = getColumn(page, 'Col A')
       const colB = getColumn(page, 'Col B')
       await expect(colA.getByTestId('element-card')).toHaveCount(1)
@@ -231,7 +231,7 @@ test.describe('Cross-column element drop — source depletion and cancel', () =>
     // Col A [A1, A2, A3]  →  Col A [A1, A2, A3, *B1*]
     // Col B [B1]           →  Col B []
     await test.step('Source depletion reverse: lone element B1 → Col A after A3', async () => {
-      await loadAndNavigate(page, 'cross-column-element-drop-single-reverse')
+      await loadAndNavigate(page, 'CrossColumnElementDropSingleReverse.yml', 'Page.e2e_page')
       const colA = getColumn(page, 'Col A')
       const colB = getColumn(page, 'Col B')
       await expect(colA.getByTestId('element-card')).toHaveCount(3)
@@ -270,7 +270,7 @@ test.describe('Cross-column element drop — source depletion and cancel', () =>
     // Drag A1 into Col B, press Escape → both columns revert to initial state
     await test.step('Cancel mid-drag reverts to original state', async () => {
       const reorderWatch = watchReorderRequests(page)
-      await loadAndNavigate(page, 'cross-column-element-drop')
+      await loadAndNavigate(page, 'CrossColumnElementDrop.yml', 'Page.e2e_page')
       const colA = getColumn(page, 'Col A')
       const colB = getColumn(page, 'Col B')
 

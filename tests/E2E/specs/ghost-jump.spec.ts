@@ -21,7 +21,7 @@ test.describe('Ghost jump regression', () => {
   })
 
   test('row does not swap until dragged center crosses sibling center', async ({ page }) => {
-    await loadAndNavigate(page, 'ghost-jump')
+    await loadAndNavigate(page, 'GhostJump.yml', 'Page.e2e_page')
 
     const rows = page.getByTestId('row-block')
     // Hoisted so both steps (the drag starts in the first, the assertions and

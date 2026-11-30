@@ -23,18 +23,18 @@
 #   - Row move between sections (Section Alpha → Section Beta)
 #   - Section reorder (2 siblings at root)
 #
-# Top-down ordering: parents before children. Auto-scaffolding suppressed by FixtureLoader.
-# All pages use 'e2e-' URLSegment prefix for cleanup identification.
-#
 # Elements parent directly to their container via polymorphic has_one (Parent).
 
 Page:
+  '@published': true
   e2e_page:
     Title: 'E2E DnD Test Page'
     URLSegment: 'e2e-dnd-test'
+    Sort: 1
 
 # --- Sections ---
 WeDevelop\Grid\Model\Section:
+  '@published': true
   section_alpha:
     Title: 'Section Alpha'
     ShowTitle: 1
@@ -50,6 +50,7 @@ WeDevelop\Grid\Model\Section:
 
 # --- Rows ---
 WeDevelop\Grid\Model\Row:
+  '@published': true
   row_a1:
     Title: 'Row Alpha-1'
     Sort: 1
@@ -69,6 +70,7 @@ WeDevelop\Grid\Model\Row:
 
 # --- Columns ---
 WeDevelop\Grid\Model\Column:
+  '@published': true
   col_a1a:
     Title: 'Column A1-A'
     Sort: 1
@@ -97,6 +99,7 @@ WeDevelop\Grid\Model\Column:
 
 # --- Leaves ---
 WeDevelop\Grid\Model\ContentElement:
+  '@published': true
   block_1:
     Title: 'Block 1'
     Sort: 1

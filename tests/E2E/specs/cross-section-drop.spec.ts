@@ -87,7 +87,7 @@ test.describe('Cross-section row drop — both directions', () => {
   })
 
   test('moves rows across sections in both directions', async ({ page }) => {
-    await loadAndNavigate(page, 'cross-section-drop')
+    await loadAndNavigate(page, 'CrossSectionDrop.yml', 'Page.e2e_page')
     const sectionAlpha = getSection(page, 'Section Alpha')
     const sectionBeta = getSection(page, 'Section Beta')
 
@@ -203,7 +203,7 @@ test.describe('Cross-section row drop — source depletion and cancel', () => {
     // Alpha [A1]           →  Alpha []
     // Beta  [B1, B2, B3]  →  Beta  [B1, *A1*, B2, B3]
     await test.step('Source depletion: move lone row to target', async () => {
-      await loadAndNavigate(page, 'cross-section-drop-single')
+      await loadAndNavigate(page, 'CrossSectionDropSingle.yml', 'Page.e2e_page')
       const sectionAlpha = getSection(page, 'Section Alpha')
       const sectionBeta = getSection(page, 'Section Beta')
       await expect(sectionAlpha.getByTestId('row-block')).toHaveCount(1)
@@ -236,7 +236,7 @@ test.describe('Cross-section row drop — source depletion and cancel', () => {
     // Alpha [A1, A2, A3]  →  Alpha [A1, A2, A3, *B1*]
     // Beta  [B1]           →  Beta  []
     await test.step('Source depletion from below: B1 → Alpha after A3 (last position)', async () => {
-      await loadAndNavigate(page, 'cross-section-drop-single-reverse')
+      await loadAndNavigate(page, 'CrossSectionDropSingleReverse.yml', 'Page.e2e_page')
       const sectionAlpha = getSection(page, 'Section Alpha')
       const sectionBeta = getSection(page, 'Section Beta')
       await expect(sectionAlpha.getByTestId('row-block')).toHaveCount(3)
@@ -275,7 +275,7 @@ test.describe('Cross-section row drop — source depletion and cancel', () => {
     // Drag A1 into Beta, press Escape → both containers revert to initial state
     await test.step('Cancel mid-drag reverts to original state', async () => {
       const reorderWatch = watchReorderRequests(page)
-      await loadAndNavigate(page, 'cross-section-drop')
+      await loadAndNavigate(page, 'CrossSectionDrop.yml', 'Page.e2e_page')
       const sectionAlpha = getSection(page, 'Section Alpha')
       const sectionBeta = getSection(page, 'Section Beta')
 

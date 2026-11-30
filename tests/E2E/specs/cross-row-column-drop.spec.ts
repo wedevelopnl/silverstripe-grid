@@ -72,7 +72,7 @@ test.describe('Cross-row column drop — both directions', () => {
   })
 
   test('moves columns across rows in both directions', async ({ page }) => {
-    await loadAndNavigate(page, 'cross-row-column-drop')
+    await loadAndNavigate(page, 'CrossRowColumnDrop.yml', 'Page.e2e_page')
     const rowA = getRow(page, 'Row A')
     const rowB = getRow(page, 'Row B')
 
@@ -198,7 +198,7 @@ test.describe('Cross-row column drop — source depletion and cancel', () => {
     // Row A [A1]           →  Row A []
     // Row B [B1, B2, B3]  →  Row B [B1, *A1*, B2, B3]
     await test.step('Source depletion: move lone column to target', async () => {
-      await loadAndNavigate(page, 'cross-row-column-drop-single')
+      await loadAndNavigate(page, 'CrossRowColumnDropSingle.yml', 'Page.e2e_page')
       const rowA = getRow(page, 'Row A')
       const rowB = getRow(page, 'Row B')
       await expect(rowA.getByTestId('column-block')).toHaveCount(1)
@@ -234,7 +234,7 @@ test.describe('Cross-row column drop — source depletion and cancel', () => {
     // Row A [A1, A2, A3]  →  Row A [A1, A2, A3, *B1*]
     // Row B [B1]           →  Row B []
     await test.step('Source depletion reverse: lone column B1 → Row A after A3', async () => {
-      await loadAndNavigate(page, 'cross-row-column-drop-single-reverse')
+      await loadAndNavigate(page, 'CrossRowColumnDropSingleReverse.yml', 'Page.e2e_page')
       const rowA = getRow(page, 'Row A')
       const rowB = getRow(page, 'Row B')
       await expect(rowA.getByTestId('column-block')).toHaveCount(3)
@@ -276,7 +276,7 @@ test.describe('Cross-row column drop — source depletion and cancel', () => {
     // Drag A1 into Row B, press Escape → both rows revert to initial state
     await test.step('Cancel mid-drag reverts to original state', async () => {
       const reorderWatch = watchReorderRequests(page)
-      await loadAndNavigate(page, 'cross-row-column-drop')
+      await loadAndNavigate(page, 'CrossRowColumnDrop.yml', 'Page.e2e_page')
       const rowA = getRow(page, 'Row A')
       const rowB = getRow(page, 'Row B')
 

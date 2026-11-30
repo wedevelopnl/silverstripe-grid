@@ -54,7 +54,7 @@ test.describe('Adaptive drop axis — full-width and narrow column targets', () 
   })
 
   test('drops resolve on the geometric axis for every side', async ({ page }) => {
-    await loadAndNavigate(page, 'full-width-column-drop')
+    await loadAndNavigate(page, 'FullWidthColumnDrop.yml', 'Page.e2e_page')
     const rowOne = getRow(page, 'Row One')
     const rowTwo = getRow(page, 'Row Two')
     const rowThree = getRow(page, 'Row Three')

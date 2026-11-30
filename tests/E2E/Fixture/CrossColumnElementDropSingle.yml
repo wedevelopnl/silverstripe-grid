@@ -14,11 +14,14 @@
 # Col A has 1 element. Moving it to Col B empties Col A.
 
 Page:
+  '@published': true
   e2e_page:
     Title: 'E2E Cross Column Element Drop Single'
     URLSegment: 'e2e-cross-column-element-drop-single'
+    Sort: 1
 
 WeDevelop\Grid\Model\Section:
+  '@published': true
   section:
     Title: 'Section'
     ShowTitle: 1
@@ -27,12 +30,14 @@ WeDevelop\Grid\Model\Section:
     Parent: =>Page.e2e_page
 
 WeDevelop\Grid\Model\Row:
+  '@published': true
   row:
     Title: 'Row'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Section.section
 
 WeDevelop\Grid\Model\Column:
+  '@published': true
   col_a:
     Title: 'Col A'
     Sort: 1
@@ -45,6 +50,7 @@ WeDevelop\Grid\Model\Column:
     GridSettings: '{"default":{"width":6,"offset":0,"visible":true},"overrides":{}}'
 
 WeDevelop\Grid\Model\ContentElement:
+  '@published': true
   el_a1:
     Title: 'Element A1'
     Sort: 1
