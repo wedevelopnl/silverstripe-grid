@@ -8,7 +8,7 @@ test.describe('Duplicate section in same zone', () => {
   })
 
   test('duplicate section in same zone creates a full copy with subtree', async ({ page }) => {
-    const fixture = await loadAndNavigate(page, 'duplicate-test')
+    const fixture = await loadAndNavigate(page, 'DuplicateTest.yml', 'Page.e2e_source_page')
     await enablePreviewMode(page)
 
     await test.step('Duplicate "Source Section" via the block toolbar', async () => {
@@ -40,7 +40,7 @@ test.describe('Duplicate section in same zone', () => {
     })
 
     await test.step('Reload and verify persistence', async () => {
-      await page.goto(`/admin/pages/edit/show/${fixture.pageId}`)
+      await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_source_page']}`)
       await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
 
       await expect(page.getByTestId('section-block')).toHaveCount(2)
@@ -56,8 +56,8 @@ test.describe('Duplicate section to another page and zone', () => {
   })
 
   test('duplicate section to different page and zone via dialog', async ({ page }) => {
-    const fixture = await loadAndNavigate(page, 'duplicate-test')
-    const targetPageId = fixture.fixtureMap['App\\MultiZonePage'].e2e_target_page
+    const fixture = await loadAndNavigate(page, 'DuplicateTest.yml', 'Page.e2e_source_page')
+    const targetPageId = fixture['App\\MultiZonePage.e2e_target_page']
 
     await test.step('Open "Duplicate to…" dialog from Source Section', async () => {
       const section = page.getByTestId('section-block').filter({ hasText: 'Source Section' })
@@ -144,7 +144,7 @@ test.describe('Duplicate content element to another column', () => {
   test('duplicate content element to different column on same page via dialog', async ({
     page,
   }) => {
-    const fixture = await loadAndNavigate(page, 'duplicate-test')
+    const fixture = await loadAndNavigate(page, 'DuplicateTest.yml', 'Page.e2e_source_page')
 
     await test.step('Open "Duplicate to…" dialog from Element Alpha', async () => {
       const colA = page.getByTestId('column-block').filter({ hasText: 'Col A' })
@@ -213,7 +213,7 @@ test.describe('Duplicate content element to another column', () => {
     })
 
     await test.step('Reload and verify persistence', async () => {
-      await page.goto(`/admin/pages/edit/show/${fixture.pageId}`)
+      await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_source_page']}`)
       await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
 
       const colB = page.getByTestId('column-block').filter({ hasText: 'Col B' })

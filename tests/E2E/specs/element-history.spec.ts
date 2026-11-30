@@ -5,9 +5,8 @@ import { loadFixture, resetFixtures } from '../helpers/fixtures'
  * End-to-end user journey: a content editor opens an element's edit
  * form and navigates to the History tab to see the version timeline.
  *
- * Uses the complex-page fixture which creates elements with multiple
- * versions via post-actions (publish_recursive → modify), so the
- * history viewer has entries to display.
+ * Uses ComplexPage.yml, whose modified leaf has two versions (published,
+ * then a draft change), so the history viewer has entries to display.
  */
 test.describe('Element history — version timeline on element detail form', () => {
   test.afterAll(async ({ request }) => {
@@ -15,12 +14,12 @@ test.describe('Element history — version timeline on element detail form', () 
   })
 
   test('editor opens element edit form and sees version history', async ({ page }) => {
-    const fixture = await loadFixture(page.request, 'complex-page')
-    const leafId = fixture.fixtureMap['WeDevelop\\Grid\\Model\\ContentElement'].modified_leaf
+    const fixture = await loadFixture(page.request, 'ComplexPage.yml')
+    const leafId = fixture['WeDevelop\\Grid\\Model\\ContentElement.modified_leaf']
 
     await test.step('Navigate to element edit form', async () => {
       await page.goto(
-        `/admin/pages/edit/EditForm/${fixture.pageId}/field/GridEditor/item/${leafId}/edit`,
+        `/admin/pages/edit/EditForm/${fixture['Page.e2e_page']}/field/GridEditor/item/${leafId}/edit`,
       )
       await page.getByRole('textbox', { name: 'Title', exact: true }).waitFor({ timeout: 15_000 })
     })

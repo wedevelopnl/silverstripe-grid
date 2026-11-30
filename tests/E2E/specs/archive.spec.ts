@@ -9,7 +9,7 @@ test.describe('Archive element actions', () => {
   })
 
   test('content editor archives elements at different hierarchy levels', async ({ page }) => {
-    const fixture = await loadAndNavigate(page, 'archive-test')
+    const fixture = await loadAndNavigate(page, 'ArchiveTest.yml', 'Page.e2e_page')
     await enablePreviewMode(page)
 
     await test.step('Archive a content element from Column A1a', async () => {
@@ -80,7 +80,7 @@ test.describe('Archive element actions', () => {
     })
 
     await test.step('Reload and verify persistence', async () => {
-      await page.goto(`/admin/pages/edit/show/${fixture.pageId}`)
+      await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_page']}`)
       await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
 
       // Only Section B should remain

@@ -1,15 +1,17 @@
 # E2E fixture for archive action tests.
 #
 # Two sections with nested content to test archiving at each hierarchy level.
-# Auto-scaffolding is suppressed by FixtureLoader.
 
 Page:
+  '@published': true
   e2e_page:
     Title: 'E2E Archive Test Page'
     URLSegment: 'e2e-archive-test'
+    Sort: 1
 
 # --- Sections ---
 WeDevelop\Grid\Model\Section:
+  '@published': true
   section_a:
     Title: 'Section A'
     ShowTitle: 1
@@ -25,6 +27,7 @@ WeDevelop\Grid\Model\Section:
 
 # --- Rows ---
 WeDevelop\Grid\Model\Row:
+  '@published': true
   row_a1:
     Title: 'Row A1'
     Sort: 1
@@ -36,21 +39,26 @@ WeDevelop\Grid\Model\Row:
 
 # --- Columns ---
 WeDevelop\Grid\Model\Column:
+  '@published': true
   col_a1a:
     Title: 'Column A1a'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Row.row_a1
+    GridSettings: '{"default":{"width":12,"offset":0,"visible":true},"overrides":{}}'
   col_a1b:
     Title: 'Column A1b'
     Sort: 2
     Parent: =>WeDevelop\Grid\Model\Row.row_a1
+    GridSettings: '{"default":{"width":12,"offset":0,"visible":true},"overrides":{}}'
   col_b1a:
     Title: 'Column B1a'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Row.row_b1
+    GridSettings: '{"default":{"width":12,"offset":0,"visible":true},"overrides":{}}'
 
 # --- Content elements ---
 WeDevelop\Grid\Model\ContentElement:
+  '@published': true
   content_x:
     Title: 'Content Element X'
     Sort: 1
