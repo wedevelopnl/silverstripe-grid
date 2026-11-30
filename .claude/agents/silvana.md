@@ -32,7 +32,7 @@ This project is `wedevelopnl/silverstripe-grid`, a SilverStripe 6 grid content-b
 - **Element Hierarchy** — Page → `Section` → `Row` → `Column` → content, the hardcoded `ContainerType` rules, auto-scaffolding, zones, validation at write time and at reorder time.
 - **Shared Blocks** — the placement matrix, publishing, deletion across Fluent locales, permissions.
 - **Grid Adapter System** — `SS_GRID_ADAPTER` selection, the presets, the override strategy.
-- **E2E Fixture Ordering** — and the protocol in `docs/testing/e2e-fixtures.md`.
+- **E2E Fixtures** — bulk-loaded by silverstripe-fixtures without write hooks (state every value, `@published` per record), and the protocol in `docs/testing/e2e-fixtures.md`.
 - **Gotchas** — the SilverStripe 6 and grid-domain traps.
 </project-context>
 

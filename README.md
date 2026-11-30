@@ -128,7 +128,7 @@ The full map, with a line on what each document covers, is in [`docs/`](docs/REA
 **Contributing**
 
 - [Contributing guide](CONTRIBUTING.md) — dev environment, tests, coverage, QA, and PR conventions
-- [E2E fixture protocol](docs/testing/e2e-fixtures.md) — YAML schema, post-actions, dev fixture endpoint
+- [E2E fixture protocol](docs/testing/e2e-fixtures.md) — fixture YAML format, publish states, dev fixture endpoint
 
 ## Changelog
 

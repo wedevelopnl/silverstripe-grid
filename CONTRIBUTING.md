@@ -25,7 +25,7 @@ npm run build            # Vite production build
 
 > First boot takes 1–2 minutes while Composer installs vendors inside the container and `dev/build` runs. Wait for `task up` to print the URL.
 
-Run `composer install` on the host too, not only in the container: the Playwright suite and `npm run typecheck` import the fixture client from the host's `vendor/wedevelopnl/silverstripe-e2e`, and the container's vendor volume is not visible to the host.
+Run `composer install` on the host too, not only in the container: the Playwright suite and `npm run typecheck` import the fixture client from the host's `vendor/wedevelopnl/silverstripe-e2e`, and the container's vendor volume is not visible to the host. The host `composer.lock` is not committed, so after a bump of `wedevelopnl/silverstripe-e2e` a plain `composer install` keeps the old release: run `composer update wedevelopnl/silverstripe-e2e --with-dependencies` once, then rebuild and recreate the containers (`task build`, then `docker compose -f .docker/compose.yml --profile modules up -d --force-recreate --wait app app-modules`) — `task up` does not rebuild a running container.
 
 ## Local environment
 
@@ -47,7 +47,7 @@ Run `composer install` on the host too, not only in the container: the Playwrigh
 | `task dev-build-modules`, `task flush-modules`, `task seed-fixture-modules` | The same helpers against the optional-modules testbed |
 | `task down` | Stop services (keeps the DB volume) |
 | `task destroy` | Stop services and drop volumes (full reset — wipes the DB) |
-| `task seed-fixture` | Load an E2E fixture into the dev database for manual exploration (`FIXTURE=<name>`, default `complex-page`) |
+| `task seed-fixture` | Load an E2E fixture file into the dev database for manual exploration (`FIXTURE=<File>.yml` from `tests/E2E/Fixture/`, default `ComplexPage.yml`) |
 
 ## Testing
 
@@ -149,7 +149,7 @@ The default run passes `--no-config-hints`: in that mode the Vite plugin already
 
 - Keep the public API and the [architecture docs](docs/architecture/) in sync with the code.
 - `CLAUDE.md` and `AGENTS.md` are generated from `.apm/instructions/` by `apm compile` — edit the sources, never the generated files. They are agent instructions, not the developer reference; user-facing documentation belongs in `docs/`.
-- Screenshots in `docs/images/` are generated from the `docs-page` E2E fixture. After changing the editor UI, regenerate them with `npm run docs:screenshots` (requires a running dev environment) and commit the result. They are captured against the Bootstrap preset, so set `SS_GRID_ADAPTER=bootstrap` in `.docker/.env` first — the capture run refuses to write under any other adapter.
+- Screenshots in `docs/images/` are generated from the `DocsPage.yml` E2E fixture. After changing the editor UI, regenerate them with `npm run docs:screenshots` (requires a running dev environment) and commit the result. They are captured against the Bootstrap preset, so set `SS_GRID_ADAPTER=bootstrap` in `.docker/.env` first — the capture run refuses to write under any other adapter.
 
 ## Submitting changes
 
@@ -192,14 +192,14 @@ git config blame.ignoreRevsFile .git-blame-ignore-revs
 
 ## Dev fixture endpoint
 
-In the `dev` environment the `wedevelopnl/silverstripe-e2e` module exposes endpoints that load the same YAML fixtures the E2E suite uses, so you can explore a populated CMS by hand:
+In the `dev` environment the `wedevelopnl/silverstripe-e2e` module exposes endpoints that load the same YAML fixtures the E2E suite uses (through `wedevelopnl/silverstripe-fixtures`), so you can explore a populated CMS by hand:
 
 | Method | URL | Purpose |
 |--------|-----|---------|
-| `POST` | `/dev/e2e-fixtures/load` | Load a registered fixture (name in the POST field `fixture`, e.g. `-d fixture=complex-page`) |
-| `POST` | `/dev/e2e-fixtures/reset?confirm=1` | Delete every page, grid element and shared block |
+| `POST` | `/dev/e2e-fixtures/load` | Load fixture files (paths in the POST field `file[]`, relative to the harness root, e.g. `--data-urlencode "file[]=vendor/wedevelopnl/silverstripe-grid/tests/E2E/Fixture/ComplexPage.yml"`) |
+| `POST` | `/dev/e2e-fixtures/reset?confirm=1` | Delete what earlier loads inserted, and every page, grid element and shared block |
 
-Both are gated by `Director::isDev()` and refuse to run outside the dev environment; reset additionally requires `?confirm=1` so a stray request cannot wipe the database. `task seed-fixture` is a wrapper around the load endpoint — and load resets first, so **content you authored by hand in the dev CMS is deleted along with the fixture data.** The scope is the `FixtureLoader.purge_classes` list in `_config/dev.yml`; see the [E2E fixture protocol](docs/testing/e2e-fixtures.md) for what that covers and why it is declared rather than inferred.
+Both are gated by `Director::isDev()` and refuse to run outside the dev environment; reset additionally requires `?confirm=1` so a stray request cannot wipe the database. `task seed-fixture` is a wrapper around the load endpoint — and load resets first, so **content you authored by hand in the dev CMS is deleted along with the fixture data.** The scope is the load ledger plus the `FixtureLoader.reset_classes` list in `_config/dev.yml`; see the [E2E fixture protocol](docs/testing/e2e-fixtures.md) for what that covers and why it is declared rather than inferred.
 
 ## Troubleshooting
 
@@ -209,7 +209,7 @@ Both are gated by `Director::isDev()` and refuse to run outside the dev environm
 
 **Container logs** — `docker compose -f .docker/compose.yml logs -f app`
 
-**Bumping `wedevelopnl/silverstripe-e2e`** — the version is pinned in three places: `composer.json` (host vendor) and `.docker/app/composer.json` + `.docker/app/composer.modules.json` (container vendor). Update all three together, then rebuild with `task build`.
+**Bumping `wedevelopnl/silverstripe-e2e`** — the version is pinned in three places: `composer.json` (host vendor) and `.docker/app/composer.json` + `.docker/app/composer.modules.json` (container vendor). Update all three together, run `task relock`, update the host copy (`composer update wedevelopnl/silverstripe-e2e --with-dependencies`), then rebuild and recreate the containers.
 
 ## License
 

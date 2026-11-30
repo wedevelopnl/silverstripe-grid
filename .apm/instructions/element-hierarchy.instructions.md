@@ -138,9 +138,16 @@ MySQL DDL implicitly commits. Inside SapphireTest's per-test transaction the lat
 - Per-class DDL (the migration suites' legacy tables) goes in `onBeforeLoadFixtures()` — after the temp DB exists, before fixtures and the transaction. See `MigrationTestCase`.
 - A test that needs DDL in its body declares `$usesTransactions = false` on its own class; SapphireTest then drops and rebuilds the whole database after every test (1-4 s each), so keep such classes small.
 - `LegacyTableSeeder` throws on DDL while a transaction is open; keep that guard.
+- The class-end clear is the fixture loader's ledger reset plus every record of `FixtureLoader.reset_classes` (`Page`, `GridElement`, `SharedBlock`) — not a TRUNCATE of every table. Rows a class commits outside its transaction in any OTHER class survive into later classes on that worker: clean them up in the class itself, or add the class to `reset_classes` (`_config/dev.yml`, which the E2E endpoint shares).
 
-## E2E Fixture Ordering
+## E2E Fixtures
 
-YAML fixtures are written **top-down** (page → section → row → column → leaf) so `=>ClassName.id` parent references resolve. Fixture loading is provided by the `wedevelopnl/silverstripe-e2e` module (dev dependency); the grid declares `config_overrides` on its `FixtureLoader` (in `_config/dev.yml`) forcing `auto_scaffold = false` on `Section` and `Row`, which the module applies via `FixtureBlueprint` callbacks during fixture writes, so parent-first ordering cannot produce duplicate children.
+E2E fixtures (`tests/E2E/Fixture/*.yml`) load through `wedevelopnl/silverstripe-e2e`'s endpoint into `wedevelopnl/silverstripe-fixtures`, which inserts rows without `write()`. No hook runs, so:
 
-See [docs/testing/e2e-fixtures.md](docs/testing/e2e-fixtures.md) for the full protocol (YAML schema, post-actions, URL segment conventions, the `/dev/e2e-fixtures` HTTP endpoint).
+- Nothing is auto-scaffolded — declare every Row and Column (and nothing is duplicated either).
+- State every hook-derived value: page `Sort` + `URLSegment`; element `Title` + `Sort`; Column `GridSettings`; File `Title`.
+- Publishing does not cascade: `'@published': true` on every record that must be live (class-level default when the whole file is). `@draft` holds a published record's draft change; "published, then unpublished" is draft-only.
+- Images: a `Folder` (never `Uploads`) + `Image` with `@source`, linked by `=>SilverStripe\Assets\Image.<id>`.
+- Specs name the file (`loadFixture(request, 'ElementTree.yml')`) and get flat `Class.identifier → id` ids back; front-end addresses come from the stated `URLSegment`.
+
+See [docs/testing/e2e-fixtures.md](docs/testing/e2e-fixtures.md) for the full protocol (format, publish states, the `/dev/e2e-fixtures` HTTP endpoint).
