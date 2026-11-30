@@ -1,6 +1,6 @@
 ---
 name: e2e-test-reference
-description: E2E testing reference for Playwright specs, fixture YAML, test selectors, drag helpers, and fixture post-actions. Use when creating new E2E test specs, generating fixture YAML files, or needing reference for test selectors, helpers, drag simulation, or fixture post-actions. Also use when asking "how do I write an E2E test", "what test IDs are available", or "how do fixtures work".
+description: E2E testing reference for Playwright specs, fixture YAML, test selectors, drag helpers, and fixture publish states. Use when creating new E2E test specs, generating fixture YAML files, or needing reference for test selectors, helpers, drag simulation, or fixture publish states. Also use when asking "how do I write an E2E test", "what test IDs are available", or "how do fixtures work".
 ---
 
 # E2E Test Reference
@@ -21,8 +21,8 @@ test.describe('{Feature Area} — {User Story Summary}', () => {
   });
 
   test('{describes the full user journey}', async ({ page }) => {
-    const fixture = await loadFixture(page.request, '{fixture-name}');
-    await page.goto(`/admin/pages/edit/show/${fixture.pageId}`);
+    const fixture = await loadFixture(page.request, '{FixtureName}.yml');
+    await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_page']}`);
     await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 });
 
     await test.step('{first meaningful user action}', async () => {
@@ -45,9 +45,9 @@ test.describe('{Feature Area} — {User Story Summary}', () => {
 - Use `test.step()` inside a single `test()` block — each step is a phase of the user journey, not an isolated test
 - Use `page.request` (not the standalone `request` fixture) for fixture loading — it shares the browser's authenticated session cookies
 - Always await `grid-editor-loading` hidden before interacting with the grid
-- CMS editor URL: `/admin/pages/edit/show/${fixture.pageId}`
-- Frontend URL: `fixture.pageUrl`
-- Access element database IDs: `fixture.fixtureMap['WeDevelop\\Grid\\Model\\Column']['col1']`
+- CMS editor URL: `/admin/pages/edit/show/${fixture['Page.e2e_page']}`
+- Frontend URL: the `URLSegment` the fixture states — `'/e2e-feature-test'` (live), `'/e2e-feature-test?stage=Stage'` (draft); the loader returns no URL
+- Access element database IDs: `fixture['WeDevelop\\Grid\\Model\\Column.col1']`
 - Set viewport for specs with tall hierarchies: `test.use({ viewport: { width: 1280, height: 1400 } })`
 
 ## Helpers
@@ -55,17 +55,17 @@ test.describe('{Feature Area} — {User Story Summary}', () => {
 ### `helpers/fixtures.ts` — Fixture Loading
 
 ```typescript
-// Load a named fixture, returns { pageId, pageUrl, fixtureMap }
-const fixture = await loadFixture(page.request, 'element-tree');
+// Load a file of tests/E2E/Fixture/, returns FixtureIds: { 'Page.e2e_page': 42, … }
+const fixture = await loadFixture(page.request, 'ElementTree.yml');
 
-// Shorthand: load + navigate + wait for grid
-const fixture = await loadAndNavigate(page, 'element-tree');
+// Shorthand: load + open that record's CMS editor + wait for grid
+const fixture = await loadAndNavigate(page, 'ElementTree.yml', 'Page.e2e_page');
 
-// Reset all E2E data (deletes every Page, GridElement and SharedBlock, both stages)
+// Reset all E2E data (what loads inserted, plus every Page, GridElement and SharedBlock, both stages)
 await resetFixtures(request);
 ```
 
-The `fixtureMap` is typed `Record<className, Record<identifier, dbId>>` — use it to reference specific elements by their YAML fixture identifier.
+`FixtureIds` is a flat `Record<string, number>` keyed `<Class as written in the fixture>.<identifier>` — use it to reference specific elements by their YAML fixture identifier.
 
 ### `helpers/drag.ts` — Drag Simulation
 
@@ -202,34 +202,35 @@ const column = row.getByTestId('column-block').first();
 
 ### Existing fixtures
 
-Check `_config/dev.yml` for the current fixture list — it is the source of truth. At time of writing:
+`tests/E2E/Fixture/` is the source of truth; specs load a file by name. At time of writing:
 
-| Name | Description |
+| File | Description |
 |------|-------------|
-| `element-tree` | Full hierarchy: page → sections → rows → columns → content elements (published) |
-| `empty-page` | Page with no grid content |
-| `collapse-test` | Hierarchy with specific collapse state |
-| `complex-page` | Mixed versioned states: published, draft-only, modified |
-| `multi-zone` | MultiZonePage with `main` and `sidebar` zones |
-| `media-elements` | Content with media/image elements |
-| `viewport-cascade` | One full-width column with no overrides; the spec sets them through the UI |
-| `mobile-column-width` | Columns with per-viewport GridSettings overrides |
-| `shared-blocks` | Pages A–C; a section-rooted block placed on A and B, plus an unplaced column-rooted block |
-| `userform-element` | Form element — registered only in the optional-modules testbed (`grid-dev-userforms` block) |
+| `ElementTree.yml` | Full hierarchy: page → section → row → columns → content elements (published) |
+| `EmptyPage.yml` | Page with no grid content |
+| `CollapseTest.yml` | Siblings at every level, plus a second page (draft) |
+| `ComplexPage.yml` | Mixed versioned states: published, draft-only, modified (`@draft`) |
+| `MultiZone.yml` | MultiZonePage with `main` and `sidebar` zones |
+| `MediaElements.yml` / `MediaBlock.yml` | Content with an image (Folder + Image records) |
+| `ViewportCascade.yml` | One full-width column with no overrides; the spec sets them through the UI |
+| `MobileColumnWidth.yml` | Columns with per-viewport GridSettings overrides |
+| `SharedBlocks.yml` | Pages A–C; a section-rooted block placed on A and B, plus an unplaced column-rooted block |
+| `UserFormElement.yml` | Form element — loads only in the optional-modules testbed (`tests/E2E/modules/`) |
 
 ### Creating a new fixture
 
-#### 1. Write the YAML file
-
-Create at `tests/E2E/Fixture/{Name}.yml`. Order it top-down and rely on the suppressed auto-scaffolding as the E2E Fixture Ordering rules in CLAUDE.md describe. Full protocol: `docs/testing/e2e-fixtures.md`.
+Create at `tests/E2E/Fixture/{Name}.yml`. Rows are inserted without `write()`, so no hook runs: nothing is auto-scaffolded and every hook-derived value is stated, as the E2E Fixtures rules in CLAUDE.md describe. Full protocol: `docs/testing/e2e-fixtures.md`. Nothing is registered — the spec names the file.
 
 ```yaml
 Page:
+  '@published': true
   e2e_page:
     Title: 'E2E Feature Test Page'
     URLSegment: 'e2e-feature-test'
+    Sort: 1
 
 WeDevelop\Grid\Model\Section:
+  '@published': true
   section1:
     Title: 'Main Section'
     Sort: 1
@@ -237,12 +238,14 @@ WeDevelop\Grid\Model\Section:
     Parent: =>Page.e2e_page
 
 WeDevelop\Grid\Model\Row:
+  '@published': true
   row1:
     Title: 'First Row'
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Section.section1
 
 WeDevelop\Grid\Model\Column:
+  '@published': true
   col1:
     Title: 'Left Column'
     Sort: 1
@@ -250,6 +253,7 @@ WeDevelop\Grid\Model\Column:
     GridSettings: '{"default":{"width":8,"offset":0,"visible":true},"overrides":{}}'
 
 WeDevelop\Grid\Model\ContentElement:
+  '@published': true
   leaf1:
     Title: 'Text Block'
     Sort: 1
@@ -257,58 +261,23 @@ WeDevelop\Grid\Model\ContentElement:
 ```
 
 **Conventions:**
-- Page URLSegments start with `e2e-` by convention; cleanup is by class (`FixtureLoader.purge_classes` in `_config/dev.yml`), not by prefix
+- Page URLSegments start with `e2e-` by convention; cleanup is by ledger and class (`FixtureLoader.reset_classes` in `_config/dev.yml`), not by prefix
+- Every page states `Sort`; every element `Title` and `Sort`; every Column `GridSettings`
 - Use fully qualified class names for model references
-- Polymorphic parent: `Parent: =>ClassName.identifier` (the fixture system resolves `ParentID` + `ParentClass`)
+- Polymorphic parent: `Parent: =>ClassName.identifier` (the loader fills `ParentID` + `ParentClass`)
 - Every page-root element (a `Section`, or a `SharedBlockReference` placed at page root) needs a non-empty `Zone` (e.g., `main`, `sidebar`); elements below a page leave it empty — see the Zones rules in CLAUDE.md
 - GridSettings is `{"default": {...}, "overrides": {...}}`; `overrides` holds only the viewports that deviate from `default` (`{}` when none)
 
-#### 2. Register the fixture
+### Publish states
 
-Add to `_config/dev.yml`:
+| State | YAML |
+|-------|------|
+| Live (draft + live) | `'@published': true` on the record, or directly under the class for all its records in the file |
+| Draft-only | no `@published` |
+| Modified | `'@published': true` plus `'@draft': { Title: '… (draft)' }` |
+| Image | `SilverStripe\Assets\Folder` (own name, never `Uploads`) + `SilverStripe\Assets\Image` with `Name`, `Title`, `Parent`, `'@source': assets/test-image.png`; link with `MediaImage: =>SilverStripe\Assets\Image.<id>` |
 
-```yaml
-WeDevelop\E2e\Fixtures\FixtureLoader:
-  fixtures:
-    feature-test:
-      path: 'wedevelopnl/silverstripe-grid:tests/E2E/Fixture/FeatureTest.yml'
-```
-
-With post-actions for versioned state setup:
-
-```yaml
-    feature-test:
-      path: 'wedevelopnl/silverstripe-grid:tests/E2E/Fixture/FeatureTest.yml'
-      post_actions:
-        - action: publish_recursive
-          class: Page
-          identifier: e2e_page
-        - action: unpublish
-          class: 'WeDevelop\Grid\Model\ContentElement'
-          identifier: draft_leaf
-        - action: modify
-          class: 'WeDevelop\Grid\Model\ContentElement'
-          identifier: modified_leaf
-          fields:
-            Title: 'Modified Text Block (draft)'
-        - action: attach_image
-          class: 'WeDevelop\Grid\Model\ContentElement'
-          identifier: media_leaf
-          fields:
-            relation: MediaImage
-            source: 'wedevelopnl/silverstripe-grid:tests/E2E/Fixture/assets/test-image.png'
-```
-
-### Post-actions
-
-| Action | Purpose | Result |
-|--------|---------|--------|
-| `publish_recursive` | Publishes record + all owned descendants | Record visible on Live stage |
-| `unpublish` | Removes from Live (cascades via `$owns`) | Draft-only state (`addedtodraft` flag) |
-| `modify` | Updates fields and re-saves | Modified draft state (`modified` flag) |
-| `attach_image` | Loads image, publishes it, links via has_one | Image attached to element |
-
-Order matters — `publish_recursive` first, then `unpublish`/`modify` to create mixed versioned states.
+Publishing does not cascade: a published page leaves its sections draft-only unless they carry `@published` too. "Published, then unpublished" cannot be expressed — write the record draft-only.
 
 ## Multi-Zone Testing
 

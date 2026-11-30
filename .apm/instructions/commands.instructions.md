@@ -28,7 +28,7 @@ applyTo: "**/*"
 | `npm run test:e2e:ui` | Playwright with interactive UI |
 | `npm run test:e2e:debug` | Playwright in debug mode |
 | `npm run test:e2e:modules` | Playwright against the optional-modules testbed (`playwright.modules.config.ts`) |
-| `npm run docs:screenshots` | Regenerate `docs/images/` from the `docs-page` fixture (separate config; not part of `test:e2e`) |
+| `npm run docs:screenshots` | Regenerate `docs/images/` from the `DocsPage.yml` fixture (separate config; not part of `test:e2e`) |
 | `npm run qa` | Full QA: lint + format:check + typecheck + knip + test + i18n:check + check:icons + vite build |
 
 ## PHP (via Task — requires Docker)
@@ -68,7 +68,7 @@ Run with [Task](https://taskfile.dev) (`task <name>`). Install: `brew install go
 | `task test-e2e-ui` | Playwright E2E with interactive UI |
 | `task flush` | Clear SilverStripe cache |
 | `task dev-build` | Run dev/build to rebuild database and manifest |
-| `task seed-fixture` | Seed the dev DB with an E2E fixture (`FIXTURE=<name>`, default `complex-page`; idempotent) |
+| `task seed-fixture` | Seed the dev DB with an E2E fixture file (`FIXTURE=<File>.yml` from `tests/E2E/Fixture/`, default `ComplexPage.yml`; idempotent) |
 | `task flush-modules` / `dev-build-modules` / `seed-fixture-modules` | Same as the unsuffixed task, against the optional-modules testbed |
 | `task qa` | Full QA suite (PHPStan 8.3 + 8.5 + Rector + class-leak + PHP coverage + JS QA (incl. knip) + i18n + icons, parallel) |
 | `task qa-js` | JavaScript QA (Biome + typecheck + knip + Vitest + vite build) |

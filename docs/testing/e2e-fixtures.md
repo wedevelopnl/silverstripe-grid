@@ -1,112 +1,215 @@
 # E2E Fixture Protocol
 
-Playwright specs load their test data through a dev-only HTTP endpoint that writes named YAML fixtures into the database. The endpoint, loader, post-action system, and Playwright client are provided by the [`wedevelopnl/silverstripe-e2e`](https://packagist.org/packages/wedevelopnl/silverstripe-e2e) module (a dev dependency); the grid supplies its fixtures, the page-class allowlist, and auto-scaffold `config_overrides` via `_config/dev.yml`. This guide covers the fixture YAML schema, the post-action system, the controller's HTTP contract, and the conventions every fixture must follow.
+Playwright specs load their test data through a dev-only HTTP endpoint that inserts YAML fixture files into the database in bulk. The endpoint and the Playwright client come from the [`wedevelopnl/silverstripe-e2e`](https://packagist.org/packages/wedevelopnl/silverstripe-e2e) module (a dev dependency); loading and clearing are done by [`wedevelopnl/silverstripe-fixtures`](https://packagist.org/packages/wedevelopnl/silverstripe-fixtures), which it requires. The grid supplies the fixture files (`tests/E2E/Fixture/`) and the reset scope (`_config/dev.yml`). This guide covers the fixture format, the endpoint, and the conventions every fixture follows.
 
 ## Architecture
 
 ```
 Playwright spec
-  │  await loadFixture('element-tree')
+  │  await loadFixture(page.request, 'ElementTree.yml')
   │
   ▼
-POST /dev/e2e-fixtures/load  (WeDevelop\E2e\Fixtures\FixtureController, dev-only)
-  ├── canInit() + init() guard on Director::isDev()
-  ├── Looks up name in FixtureLoader::$fixtures config
-  └── Delegates to FixtureLoader::load()
-       ├── reset()                  — deletes every record of the purge_classes
-       ├── applyConfigOverrides()   — grid's config_overrides force auto_scaffold
-       │                              off on Section/Row for the fixture write
-       ├── YamlFixture::writeInto() — writes the YAML into the factory
-       ├── applyPostActions()       — publish / modify / attach images
-       └── Return FixtureResult     — { fixtureName, pageId, pageUrl, fixtureMap }
+POST /dev/e2e-fixtures/load  file[]=vendor/wedevelopnl/silverstripe-grid/tests/E2E/Fixture/ElementTree.yml
+  │  (WeDevelop\E2e\Fixtures\FixtureController, dev-only)
+  └── WeDevelop\Fixtures\FixtureLoader::reload()   — one transaction:
+       ├── reset()  — deletes every record the last loads inserted (the FixtureLedger table),
+       │              plus every record of reset_classes, on both stages
+       └── load()   — validates the files, then inserts each table's rows with multi-row
+                      INSERTs; no write(), so no write hook runs
+  ◀── { "success": true, "fixtures": { "Page.e2e_page": 42, "WeDevelop\\Grid\\Model\\Section.section1": 108, … } }
 ```
 
-Every fixture run is fully idempotent: `load()` calls `reset()` first so re-running the same (or a different) fixture never stacks residue from a previous run.
+Every load is idempotent: it clears first, so re-running the same (or a different) fixture never stacks residue from a previous run. A load that fails — an invalid file, a database error — leaves the earlier data as it was.
 
 ## HTTP contract
 
 ### `POST /dev/e2e-fixtures/load`
 
-Loads the named fixture. The fixture name is read from the **POST body** field `fixture` (`$request->postVar('fixture')`) — a query-string `?fixture=` is ignored and the request fails with `400`. From the shell:
+Loads one or more fixture files (`file[]`) and/or every `.yml` file directly in a directory (`dir[]`), together: references resolve across all of them. Paths are relative to the harness project root (`/app` in the container) and may not contain `..`, so the grid's fixtures are addressed through the module's vendor symlink:
 
 ```bash
-curl -k -X POST -d "fixture=<name>" https://localhost:<WEB_PORT>/dev/e2e-fixtures/load
+curl -k -X POST \
+  --data-urlencode "file[]=vendor/wedevelopnl/silverstripe-grid/tests/E2E/Fixture/ElementTree.yml" \
+  https://localhost:<WEB_PORT>/dev/e2e-fixtures/load
 ```
 
-Returns:
+Returns the id of every record loaded, keyed by the class as written in the fixture and the record's identifier:
 
 ```json
 {
   "success": true,
-  "fixture": "element-tree",
-  "data": {
-    "pageId": 42,
-    "pageUrl": "/e2e-grid-test/",
-    "fixtureMap": {
-      "Page": {"e2e_page": 42},
-      "WeDevelop\\Grid\\Model\\Section": {"section1": 108},
-      ...
-    }
+  "fixtures": {
+    "Page.e2e_page": 42,
+    "WeDevelop\\Grid\\Model\\Section.section1": 108,
+    "WeDevelop\\Grid\\Model\\Column.col1": 110
   }
 }
 ```
 
-The `fixtureMap` lets specs look up fixture identifiers (`section1`, `leaf3`, …) to real database IDs, which the CMS URL routing needs.
-
-Failure response: `400 { success: false, error: "..." }`.
+A refused path or a fixture with a mistake answers `400 { "success": false, "error": "…", "problems": ["…"] }`, with one problem per file, record and field.
 
 ### `POST /dev/e2e-fixtures/reset?confirm=1`
 
-Deletes **every record of the `FixtureLoader.purge_classes` config in `_config/dev.yml`, and of their subclasses, on both stages** — currently `Page`, `WeDevelop\Grid\Model\GridElement` and `WeDevelop\Grid\Model\SharedBlock`. Ownership is declared, not inferred: nothing keys off a URL segment or off which records the fixture happened to write, so a reset also collects what no reachability rule could — a shared block the library holds but no page places, an element a spec created by driving the CMS, a placement whose page a crashed run took with it.
+Deletes every record the loads since the last reset inserted, **plus every record of the `FixtureLoader.reset_classes` config in `_config/dev.yml`, and of their subclasses, on both stages** — currently `Page`, `WeDevelop\Grid\Model\GridElement` and `WeDevelop\Grid\Model\SharedBlock`. The ledger alone would miss what a spec creates by driving the CMS — a page, an element, a shared block converted from a section, a placement whose page a crashed run took with it — so those classes are declared.
 
-The consequence is a constraint on the database you point the suite at: **content you authored yourself in a purged class is deleted too.** `task seed-fixture` seeds this same dev DB, so treat its page tree, grid elements and shared block library as disposable. Files are deliberately outside the scope — the image an `attach_image` post-action uploads survives a reset rather than the reset emptying the whole asset store.
+The consequence is a constraint on the database you point the suite at: **content you authored yourself in a declared class is deleted too.** `task seed-fixture` seeds this same dev DB, so treat its page tree, grid elements and shared block library as disposable. Files are outside the scope: a reset deletes the fixture's `File`/`Image` records but never a file on disk.
 
-The `confirm=1` query parameter is required so an accidental curl or browser visit cannot wipe the dev database.
-
-### `POST /dev/e2e-fixtures/load-all`
-
-Resets once, then loads **every** configured fixture additively. Useful for seeding a full dev database in one request; the Playwright suite itself loads fixtures one at a time.
+The `confirm=1` query parameter is required so an accidental request cannot wipe the dev database. Any method but `POST` answers `405`.
 
 ### Gate
 
-Both routes run only when `Director::isDev()` is `true`. They are not available in `test`, `live`, or any other environment. Defense in depth: `canInit()` blocks route registration, and `init()` `httpError(404)`s even if the route is somehow reached.
+Both routes run only when `Director::isDev()` is `true`. They are not available in `test`, `live`, or any other environment. Defence in depth: `canInit()` blocks route registration, and `init()` `httpError(404)`s even if the route is somehow reached.
 
-## Registering a fixture
+## Fixture format
 
-Fixtures are registered in `_config/dev.yml` under `WeDevelop\E2e\Fixtures\FixtureLoader.fixtures`.
-
-### Simple fixture (path only)
+Fixtures use the framework's YAML shape with a few loader keys (`@published`, `@draft`, `@source`); see the [silverstripe-fixtures README](https://github.com/wedevelopnl/silverstripe-fixtures) for the full format. Example (`tests/E2E/Fixture/ElementTree.yml`, shortened):
 
 ```yaml
-WeDevelop\E2e\Fixtures\FixtureLoader:
-  fixtures:
-    empty-page: 'wedevelopnl/silverstripe-grid:tests/E2E/Fixture/EmptyPage.yml'
+Page:
+  '@published': true
+  e2e_page:
+    Title: 'E2E Grid Test Page'
+    URLSegment: 'e2e-grid-test'
+    Sort: 1
+
+WeDevelop\Grid\Model\Section:
+  '@published': true
+  section1:
+    Title: 'Main Section'
+    ShowTitle: 1
+    Sort: 1
+    Zone: main
+    Parent: =>Page.e2e_page
+
+WeDevelop\Grid\Model\Row:
+  '@published': true
+  row1:
+    Title: 'First Row'
+    Sort: 1
+    Parent: =>WeDevelop\Grid\Model\Section.section1
+
+WeDevelop\Grid\Model\Column:
+  '@published': true
+  col1:
+    Title: 'Left Column'
+    Sort: 1
+    Parent: =>WeDevelop\Grid\Model\Row.row1
+    GridSettings: '{"default":{"width":12,"offset":0,"visible":true},"overrides":{}}'
+
+WeDevelop\Grid\Model\ContentElement:
+  '@published': true
+  leaf1:
+    Title: 'Text Block'
+    Sort: 1
+    Parent: =>WeDevelop\Grid\Model\Column.col1
 ```
 
-The path uses `vendor/package:relative/path.yml` (standard SilverStripe `ModuleResourceLoader` syntax).
+### State every value
 
-### Fixture with post-actions
+Rows are inserted without `write()`, so **no write hook runs**. Whatever the CMS would compute on save has to be in the YAML:
+
+| Hook in the CMS | In a fixture |
+|-----------------|--------------|
+| `SiteTree` numbers a page's `Sort` and derives its `URLSegment` | `Sort` (1, 2, … in file order) and `URLSegment` on every page |
+| `GridElement::onAfterWrite()` scaffolds a Row under a Section and a Column under a Row | Declare every child yourself — nothing is scaffolded, so nothing is duplicated either |
+| `GridElement::onBeforeWrite()` gives an element a `"{type} {count}"` title and the next `Sort` | `Title` and `Sort` on every element |
+| `Column::onBeforeWrite()` fills `GridSettings` with a full-width default | `GridSettings` on every column |
+| `File::onBeforeWrite()` titles a file after its name | `Title` on every file |
+
+References resolve across the whole load, so record order in the file does not matter; the fixtures keep the top-down order (page → section → row → column → leaf) because it reads like the tree.
+
+### Required fields per element type
+
+| Class | Required fields |
+|-------|----------------|
+| `Page` (or any `SiteTree` subclass) | `Title`, `URLSegment` (`e2e-` prefix by convention), `Sort` |
+| `Section` | `Title`, `Sort`, `Zone`, `Parent` (→ page) |
+| `Row` | `Title`, `Sort`, `Parent` (→ section) |
+| `Column` | `Title`, `Sort`, `Parent` (→ row), `GridSettings` (JSON string) |
+| Content element | `Title`, `Sort`, `Parent` (→ column) |
+
+`Parent: =>Class.identifier` fills both `ParentID` and `ParentClass` of the polymorphic has_one. Write the relation name; `ParentID: =>…` refuses the load.
+
+### Published, draft-only and modified records
+
+| State | YAML |
+|-------|------|
+| Published (draft and live) | `'@published': true` on the record, or directly under the class as the default for that file's records of the class |
+| Draft-only | no `@published` (or `false`) |
+| Modified (published, with a draft change) | `'@published': true` plus `'@draft': { Title: '…' }` holding the draft values |
+
+Publishing is **not** recursive: a published page does not publish its sections. Give every record that should be live its own `@published` — in practice a class-level default when the whole file is published. A record missing it turns draft-only under a live owner, which fails far from its cause. "Published, then unpublished" cannot be expressed; such a record is draft-only (`ComplexPage.yml`'s `section2`, unpublished with its subtree because a live delete cascades through `$cascade_deletes`). A shared block placed on a published page stays draft-only unless it is published itself — the placement owns nothing.
+
+### Images and files
+
+A `File`, `Image` or `Folder` is a record like any other; `@source` names the file to put in the asset store, relative to the fixture file:
 
 ```yaml
-WeDevelop\E2e\Fixtures\FixtureLoader:
-  fixtures:
-    drag-and-drop:
-      path: 'wedevelopnl/silverstripe-grid:tests/E2E/Fixture/DragAndDrop.yml'
-      post_actions:
-        - action: publish_recursive
-          class: Page
-          identifier: e2e_page
+SilverStripe\Assets\Folder:
+  '@published': true
+  e2e_images:
+    Name: e2e-fixture-images
+    Title: e2e-fixture-images
+
+SilverStripe\Assets\Image:
+  '@published': true
+  test_image:
+    Name: test-image.png
+    Title: 'test image'
+    Parent: =>SilverStripe\Assets\Folder.e2e_images
+    '@source': assets/test-image.png
 ```
 
-Most reorder and visibility specs follow this pattern — load the YAML, then publish the top-level page so the fixture exists on both draft and live.
+Link it from the element with `MediaImage: =>SilverStripe\Assets\Image.test_image`. Give fixture files a folder of their own: the loader refuses a name the site already has, and a database that ran the old loader holds `Uploads/test-image.png`.
 
-### The `docs-page` fixture
+### GridSettings inline
 
-One registered fixture, `docs-page` (`tests/E2E/Fixture/DocsPage.yml`), is referenced by no spec. It backs `npm run docs:screenshots`, which regenerates the images in `docs/images/` used by the README and the [grid editor guide](../usage/grid-editor.md). Leave it registered, and re-run that command if you change the page it produces.
+`Column.GridSettings` accepts the serialized JSON form — the same value `DBGridSettings` writes. Keep the JSON minimal: the `overrides` map holds only viewports that deviate from `default`; with none, write `"overrides":{}`.
 
-### Fixtures for optional modules
+### The `e2e-` URLSegment prefix
 
-The base `app` testbed installs no optional module. A spec that needs one (userforms, Fluent, the admin toolbar) lives under `tests/E2E/modules/` and runs against the optional-modules testbed through its own config. A fixture whose YAML names an optional module's classes goes in the `grid-dev-userforms` fragment of `_config/dev.yml`, which applies only when userforms is installed:
+Cleanup does not key off the prefix — the ledger and `reset_classes` decide what a reset deletes. Keep using it anyway: it is how a fixture page reads as fixture data at a glance in the CMS, and specs build front-end addresses from it.
+
+What you **must** do when a fixture introduces a new page type is keep it inside `reset_classes`, since specs create pages of the same types in the CMS. The match is polymorphic, so any `Page` subclass is already covered; a type descending straight from `SiteTree` is not, and needs its own entry in `_config/dev.yml`. The `testResetClassesCoverEveryFixturePageType` guard test fails loudly if you forget, and `testFixtureLoadsThroughTheEndpoint` loads every file in `tests/E2E/Fixture/` through the endpoint.
+
+## Playwright helpers
+
+`tests/E2E/helpers/fixtures.ts` wraps the module's client:
+
+| Helper | Does |
+|--------|------|
+| `loadFixture(request, 'ElementTree.yml')` | Loads one file of `tests/E2E/Fixture/`; returns the ids (`FixtureIds`) |
+| `loadAndNavigate(page, 'ElementTree.yml', 'Page.e2e_page')` | Loads, opens that page's CMS editor, waits for the grid editor to finish loading |
+| `resetFixtures(request)` | Clears, as described above |
+
+The loader returns ids only. Specs take a page's id from the map and build front-end addresses from the `URLSegment` the fixture states:
+
+```ts
+import { test } from '@playwright/test'
+import { loadFixture } from '../helpers/fixtures'
+
+test('…', async ({ page }) => {
+  const fixture = await loadFixture(page.request, 'ElementTree.yml')
+  await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_page']}`)
+  const columnId = fixture['WeDevelop\\Grid\\Model\\Column.col1']
+  // …
+  await page.goto('/e2e-grid-test') // live; '/e2e-grid-test?stage=Stage' for draft
+})
+```
+
+Use `page.request`, not the bare `request` fixture, when the spec navigates afterwards: it shares the browser context's cookies and user agent.
+
+## Seeding by hand
+
+`task seed-fixture FIXTURE=ComplexPage.yml` (default `ComplexPage.yml`) loads a file of `tests/E2E/Fixture/` into the running dev database through the same endpoint, and prints where to open the CMS; `task seed-fixture-modules` does the same against the optional-modules testbed. It clears first, like every load.
+
+## The docs fixture
+
+`tests/E2E/Fixture/DocsPage.yml` is loaded by no spec. It backs `npm run docs:screenshots`, which regenerates the images in `docs/images/` used by the README and the [grid editor guide](../usage/grid-editor.md). Re-run that command if you change the page it produces.
+
+## Fixtures for optional modules
+
+The base `app` testbed installs no optional module. A spec that needs one (userforms, Fluent, the admin toolbar) lives under `tests/E2E/modules/` and runs against the optional-modules testbed through its own config. A fixture whose YAML names an optional module's classes (`UserFormElement.yml`) is loaded only from there — the base testbed refuses it for the unknown classes:
 
 ```bash
 task test-e2e-modules   # starts app-modules if needed, then runs playwright.modules.config.ts
@@ -116,181 +219,43 @@ That config logs in as admin with its own session file, since the testbed has it
 
 `npm run docs:screenshots` needs both testbeds up: captures tagged `@modules` (the admin toolbar menu) run against the optional-modules one.
 
-## YAML schema
-
-Fixtures use SilverStripe's standard `YamlFixture` syntax. Example (`tests/E2E/Fixture/ElementTree.yml`):
-
-```yaml
-# Top-down ordering. Parents written before children so =>ClassName.id
-# references resolve.
-
-Page:
-  e2e_page:
-    Title: 'E2E Grid Test Page'
-    URLSegment: 'e2e-grid-test'
-
-WeDevelop\Grid\Model\Section:
-  section1:
-    Title: 'Main Section'
-    ShowTitle: 1
-    Sort: 1
-    Zone: main
-    Parent: =>Page.e2e_page
-
-WeDevelop\Grid\Model\Row:
-  row1:
-    Title: 'First Row'
-    Sort: 1
-    Parent: =>WeDevelop\Grid\Model\Section.section1
-
-WeDevelop\Grid\Model\Column:
-  col1:
-    Title: 'Left Column'
-    Sort: 1
-    Parent: =>WeDevelop\Grid\Model\Row.row1
-    GridSettings: '{"default":{"width":8,"offset":0,"visible":true},"overrides":{"xs":{"width":12,"offset":0,"visible":true}}}'
-
-WeDevelop\Grid\Model\ContentElement:
-  leaf1:
-    Title: 'Text Block'
-    Sort: 1
-    Parent: =>WeDevelop\Grid\Model\Column.col1
-```
-
-### Ordering: top-down
-
-Fixtures are written **top-down** (page → section → row → column → leaf). The grid declares `config_overrides` on the module's `FixtureLoader` (in `_config/dev.yml`) forcing `auto_scaffold = false` on `Section` and `Row`; the module applies each static via `FixtureBlueprint` `beforeCreate` callbacks for the duration of the fixture write, so writing parents first cannot produce duplicate auto-scaffolded children. This is the opposite of how production code behaves — in the live CMS, writing a Section triggers auto-scaffolding of a Row + Column. Fixtures opt out so the YAML stays explicit and readable.
-
-### Required fields per element type
-
-| Class | Required fields |
-|-------|----------------|
-| `Page` (or any `SiteTree` subclass) | `Title`, `URLSegment` (`e2e-` prefix by convention) |
-| `Section` | `Title`, `Sort`, `Zone`, `Parent` (→ page) |
-| `Row` | `Title`, `Sort`, `Parent` (→ section) |
-| `Column` | `Title`, `Sort`, `Parent` (→ row), optional `GridSettings` (JSON string) |
-| Content element | `Title`, `Sort`, `Parent` (→ column) |
-
-The `Parent` field resolves to the `ParentID` column. YamlFixture also sets `ParentClass` automatically from the referenced class name.
-
-### The `e2e-` URLSegment prefix
-
-Cleanup no longer keys off the prefix — `purge_classes` decides what a reset deletes (see [`POST /reset`](#post-deve2e-fixturesresetconfirm1)). Keep using it anyway: it is how a page a fixture created reads as fixture data at a glance in the CMS, and specs navigate by these segments.
-
-What you **must** do when a fixture introduces a new page type is keep it inside the purge scope. The match is polymorphic, so any `Page` subclass is already covered; a type descending straight from `SiteTree` is not, and needs its own `purge_classes` entry in `_config/dev.yml` — otherwise `reset()` silently leaves those pages behind. The `testPurgeClassesCoversEveryFixturePageType` guard test fails loudly if you forget.
-
-### GridSettings inline
-
-`Column.GridSettings` accepts the serialized JSON form — the same value `DBGridSettings` writes to the DB. Keep the JSON minimal: the `overrides` map must contain only viewports that deviate from `default`. An empty overrides map should be `{"default": {...}, "overrides": {}}` (or omit the field entirely).
-
-## Post-actions
-
-Post-actions apply versioned/state manipulations that YAML alone cannot express. They run after the YAML write, in `DRAFT` reading mode, inside `Versioned::withVersionedMode`. Four actions are supported:
-
-### `publish_recursive`
-
-```yaml
-- action: publish_recursive
-  class: Page
-  identifier: e2e_page
-```
-
-Calls `$record->publishRecursive()` so the record and its owned/cascade-owned children appear on live. The most common post-action: almost every fixture publishes the top-level page.
-
-### `unpublish`
-
-```yaml
-- action: unpublish
-  class: 'WeDevelop\Grid\Model\Section'
-  identifier: section2
-```
-
-Calls `$record->doUnpublish()` — useful for specs that need "modified after publish" or "draft-only" status flags.
-
-### `modify`
-
-```yaml
-- action: modify
-  class: 'WeDevelop\Grid\Model\ContentElement'
-  identifier: modified_leaf
-  fields:
-    Title: 'Modified Text Block (draft)'
-```
-
-Calls `$record->setField($key, $value)` for each field, then `$record->write()` once after the loop. Combined with a preceding `publish_recursive`, this produces a "modified after publish" state that shows up as a yellow status pill in the CMS. Non-versioned — runs without requiring the record to have `Versioned`.
-
-### `attach_image`
-
-```yaml
-- action: attach_image
-  class: 'WeDevelop\Grid\Model\ContentElement'
-  identifier: media_element
-  fields:
-    relation: MediaImage
-    source: 'wedevelopnl/silverstripe-grid:tests/E2E/Fixture/assets/test-image.png'
-```
-
-Creates a SilverStripe `Image` from a local file, writes + publishes it, and attaches it to the record via a `has_one` relation (`MediaImage` → `MediaImageID` foreign key). Use for media-block fixtures that need a real image file on disk.
-
-### Execution order
-
-Post-actions run in the order they appear in YAML. A common pattern is `attach_image` first (so the image exists) then `publish_recursive` (so it flows to live).
-
-## URL helpers in Playwright
-
-The `FixtureResult` returned from `POST /load` contains `pageId` and `fixtureMap`. The `tests/E2E/helpers/fixtures.ts` module exposes shared wrappers that hide the HTTP plumbing: `loadFixture(request, name)` (loads only), `loadAndNavigate(page, name)` (loads, opens the page editor, and waits for the grid editor to finish loading), and `resetFixtures(request)`. Typical spec header:
-
-```ts
-import { test } from '@playwright/test';
-import { loadAndNavigate } from '../helpers/fixtures';
-
-test.beforeEach(async ({ page }) => {
-  const fixture = await loadAndNavigate(page, 'drag-and-drop');
-});
-```
-
 ## Multi-zone fixtures
 
-Pages with multiple zones use `App\MultiZonePage` instead of `Page`. Like `Page`, this is a page type of the Docker test harness (`.docker/app/src/MultiZonePage.php`), not of the module — it adds two `GridEditorField` instances (`main` + `sidebar`) in its CMS fields. Fixtures reference it directly:
+Pages with multiple zones use `App\MultiZonePage` instead of `Page`. Like `Page`, this is a page type of the Docker test harness (`.docker/app/src/MultiZonePage.php`), not of the module — it adds two `GridEditorField` instances (`main` + `sidebar`) in its CMS fields. Fixtures reference it directly, and its records are keyed `App\MultiZonePage.<identifier>` in the returned ids:
 
 ```yaml
 App\MultiZonePage:
+  '@published': true
   e2e_multi_zone_page:
     Title: 'Multi Zone Page'
     URLSegment: 'e2e-multi-zone'
+    Sort: 1
 ```
 
 Sections then pick their zone via the `Zone` field (`main` or `sidebar`). See `tests/E2E/Fixture/MultiZone.yml` for a worked example.
 
-## Fluent / multi-locale fixtures
-
-Not currently supported in the shared fixture loader — the Fluent E2E suite has its own setup path. If you need a locale-scoped fixture, add `FluentState`-aware blueprints inline in the spec.
-
 ## Writing a new fixture: checklist
 
 - [ ] New YAML file under `tests/E2E/Fixture/<Name>.yml`
-- [ ] Top-down ordering (page → section → row → column → leaf)
-- [ ] Page `URLSegment` starts with `e2e-` (convention) and its class is under `purge_classes`
-- [ ] Every element has `Sort` and `Parent` set
-- [ ] Register the fixture in `_config/dev.yml` under `FixtureLoader.fixtures`
-- [ ] Add a `publish_recursive` post-action on the page if the spec needs live content
-- [ ] Verify locally: `curl -k -X POST -d "fixture=<name>" "https://localhost:<WEB_PORT>/dev/e2e-fixtures/load"`
-- [ ] Reference from the spec via the shared `loadAndNavigate()` / `loadFixture()` helper
+- [ ] Every page has `URLSegment` (`e2e-` prefix) and `Sort`, and its class is under `reset_classes`
+- [ ] Every element has `Title`, `Sort` and `Parent`; every Section at page root a `Zone`; every Column `GridSettings`
+- [ ] Every container's children declared — nothing is scaffolded
+- [ ] `'@published': true` on every record the spec needs live, not only on the page
+- [ ] Verify locally: `task seed-fixture FIXTURE=<Name>.yml`
+- [ ] Load it from the spec with `loadFixture()` / `loadAndNavigate()`
 
 ## Troubleshooting
 
-**"Fixture did not create any SiteTree records"** — the YAML is valid but contains no `SiteTree` subclass rows. Every fixture needs at least one page so the spec has something to open. Add a `Page:` entry.
+**`400` with a list of problems** — the loader validated the file and names each mistake with its file, record and field: an unknown field or class, a reference to an identifier that does not exist, `ParentID: =>…` instead of `Parent: =>…`, `@draft` on a record that is not published.
 
-**"Record not found for post-action"** — the `identifier` doesn't match any entry in the YAML. Check spelling; identifiers are case-sensitive and scoped per class.
+**"My section is missing on the live page"** — the page is `@published` but the section (or its row, column, leaf) is not. Publishing does not cascade; give each record its own.
 
-**"Duplicate Row appeared after loading my fixture"** — auto-scaffolding leaked past the suppression. This should never happen with the standard loader; if you're writing a custom fixture loader, ensure you register `FixtureBlueprint` callbacks before calling `YamlFixture::writeInto()`.
-
-**"My fixture page is invisible in the CMS"** — you're looking at live and the fixture has no `publish_recursive` post-action. Fixtures write to draft by default.
+**"The image refuses to load"** — another record already holds that name in that folder, or the folder is one the site already has. Give fixture files their own folder.
 
 ## See also
 
 - [Backend Architecture — CMS Integration](../architecture/backend.md#cms-integration) — `GridPageExtension` setup
-- `vendor/wedevelopnl/silverstripe-e2e/src/Fixtures/FixtureLoader.php` — the loader implementation
-- `vendor/wedevelopnl/silverstripe-e2e/src/Fixtures/FixturePostAction.php` — full post-action reference
-- `_config/dev.yml` — the grid's `config_overrides` block that suppresses Section/Row auto-scaffolding during fixture writes
+- `vendor/wedevelopnl/silverstripe-fixtures/README.md` — the full fixture format and its limits
+- `vendor/wedevelopnl/silverstripe-e2e/README.md` — the endpoint and the Playwright client
+- `_config/dev.yml` — the grid's `reset_classes`
 - The `e2e-test-reference` skill (if available) — spec authoring helpers, test selectors

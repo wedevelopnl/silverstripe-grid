@@ -39,7 +39,7 @@ Reference material for working on the module itself, or for extending it beyond 
 | Document | Covers |
 |----------|--------|
 | [Contributing guide](../CONTRIBUTING.md) | Dev environment, day-to-day commands, tests, coverage, QA, PR conventions |
-| [E2E fixture protocol](testing/e2e-fixtures.md) | Fixture YAML schema, post-actions, the dev fixture endpoint, writing a new fixture |
+| [E2E fixture protocol](testing/e2e-fixtures.md) | Fixture YAML format, publish states, the dev fixture endpoint, writing a new fixture |
 
 ## Screenshots
 
