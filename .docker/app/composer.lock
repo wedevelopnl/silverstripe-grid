@@ -525,16 +525,16 @@
         },
         {
             "name": "embed/embed",
-            "version": "v4.8.0",
+            "version": "v4.8.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-embed/Embed.git",
-                "reference": "eaf9592037ccf59dd1b7320a082da6c2bf1f0a94"
+                "reference": "84d02e32b3fa40869e767a5a4d0df0c65a717015"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-embed/Embed/zipball/eaf9592037ccf59dd1b7320a082da6c2bf1f0a94",
-                "reference": "eaf9592037ccf59dd1b7320a082da6c2bf1f0a94",
+                "url": "https://api.github.com/repos/php-embed/Embed/zipball/84d02e32b3fa40869e767a5a4d0df0c65a717015",
+                "reference": "84d02e32b3fa40869e767a5a4d0df0c65a717015",
                 "shasum": ""
             },
             "require": {
@@ -582,6 +582,10 @@
                     "email": "oom@oscarotero.com",
                     "homepage": "http://oscarotero.com",
                     "role": "Developer"
+                },
+                {
+                    "name": "Vítor de Oliveira",
+                    "email": "vitorjaime@gmail.com"
                 }
             ],
             "description": "PHP library to retrieve page info using oembed, opengraph, etc",
@@ -612,8 +616,8 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-11-26T22:29:57+00:00",
-            "published-time": "2026-11-26T22:30:24+00:00"
+            "time": "2026-12-06T18:50:35+00:00",
+            "published-time": "2026-12-06T18:50:50+00:00"
         },
         {
             "name": "greenlion/php-sql-parser",
@@ -678,22 +682,22 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "7.17.0",
+            "version": "7.17.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "f61ba5ea0a55032a55ddbb72cab7d307c1043654"
+                "reference": "12219cc5a3dbfa40f1795d1aefc8a610c2be2dc3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/f61ba5ea0a55032a55ddbb72cab7d307c1043654",
-                "reference": "f61ba5ea0a55032a55ddbb72cab7d307c1043654",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/12219cc5a3dbfa40f1795d1aefc8a610c2be2dc3",
+                "reference": "12219cc5a3dbfa40f1795d1aefc8a610c2be2dc3",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
                 "guzzlehttp/promises": "^2.6.2",
-                "guzzlehttp/psr7": "^2.13.6",
+                "guzzlehttp/psr7": "^2.13.7",
                 "php": "^7.2.5 || ^8.0",
                 "psr/http-client": "^1.0",
                 "symfony/deprecation-contracts": "^2.5 || ^3.0",
@@ -786,7 +790,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/7.17.0"
+                "source": "https://github.com/guzzle/guzzle/tree/7.17.4"
             },
             "funding": [
                 {
@@ -802,8 +806,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-22T16:49:11+00:00",
-            "published-time": "2026-11-22T16:50:19+00:00"
+            "time": "2026-12-07T03:06:33+00:00",
+            "published-time": "2026-12-07T03:08:09+00:00"
         },
         {
             "name": "guzzlehttp/promises",
@@ -892,16 +896,16 @@
         },
         {
             "name": "guzzlehttp/psr7",
-            "version": "2.13.6",
+            "version": "2.13.7",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/psr7.git",
-                "reference": "2bd3dccf56e99cdacf74b1ad5e06a08a5a7739f2"
+                "reference": "efbd6638fa19e42cefbe89ed4f3467ed473991bb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/psr7/zipball/2bd3dccf56e99cdacf74b1ad5e06a08a5a7739f2",
-                "reference": "2bd3dccf56e99cdacf74b1ad5e06a08a5a7739f2",
+                "url": "https://api.github.com/repos/guzzle/psr7/zipball/efbd6638fa19e42cefbe89ed4f3467ed473991bb",
+                "reference": "efbd6638fa19e42cefbe89ed4f3467ed473991bb",
                 "shasum": ""
             },
             "require": {
@@ -991,7 +995,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/psr7/issues",
-                "source": "https://github.com/guzzle/psr7/tree/2.13.6"
+                "source": "https://github.com/guzzle/psr7/tree/2.13.7"
             },
             "funding": [
                 {
@@ -1007,8 +1011,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-21T23:48:40+00:00",
-            "published-time": "2026-11-21T23:49:39+00:00"
+            "time": "2026-12-06T00:13:21+00:00",
+            "published-time": "2026-12-06T00:14:32+00:00"
         },
         {
             "name": "intervention/gif",
@@ -1158,16 +1162,16 @@
         },
         {
             "name": "league/csv",
-            "version": "9.30.0",
+            "version": "9.30.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/thephpleague/csv.git",
-                "reference": "710d3c7db4a50691951b0465a10c552e08a56c07"
+                "reference": "1f06e189bb56e5b5ab86b52b5d484ade97b64797"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/thephpleague/csv/zipball/710d3c7db4a50691951b0465a10c552e08a56c07",
-                "reference": "710d3c7db4a50691951b0465a10c552e08a56c07",
+                "url": "https://api.github.com/repos/thephpleague/csv/zipball/1f06e189bb56e5b5ab86b52b5d484ade97b64797",
+                "reference": "1f06e189bb56e5b5ab86b52b5d484ade97b64797",
                 "shasum": ""
             },
             "require": {
@@ -1249,8 +1253,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-26T06:50:41+00:00",
-            "published-time": "2026-11-26T06:54:18+00:00"
+            "time": "2026-11-30T21:07:12+00:00",
+            "published-time": "2026-11-30T21:10:34+00:00"
         },
         {
             "name": "league/flysystem",
@@ -2454,16 +2458,16 @@
         },
         {
             "name": "silverstripe/admin",
-            "version": "3.3.0",
+            "version": "3.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/silverstripe/silverstripe-admin.git",
-                "reference": "94a43adaf5fa2df1dc738642ab478aa1e0569466"
+                "reference": "983699b55aeaece71beffaa9ad38a0bd220efd9c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/silverstripe/silverstripe-admin/zipball/94a43adaf5fa2df1dc738642ab478aa1e0569466",
-                "reference": "94a43adaf5fa2df1dc738642ab478aa1e0569466",
+                "url": "https://api.github.com/repos/silverstripe/silverstripe-admin/zipball/983699b55aeaece71beffaa9ad38a0bd220efd9c",
+                "reference": "983699b55aeaece71beffaa9ad38a0bd220efd9c",
                 "shasum": ""
             },
             "require": {
@@ -2515,23 +2519,23 @@
             ],
             "support": {
                 "issues": "https://github.com/silverstripe/silverstripe-admin/issues",
-                "source": "https://github.com/silverstripe/silverstripe-admin/tree/3.3.0"
+                "source": "https://github.com/silverstripe/silverstripe-admin/tree/3.3.1"
             },
-            "time": "2026-10-16T00:37:03+00:00",
-            "published-time": "2026-10-28T03:32:25+00:00"
+            "time": "2026-12-04T07:31:10+00:00",
+            "published-time": "2026-12-04T08:00:35+00:00"
         },
         {
             "name": "silverstripe/asset-admin",
-            "version": "3.3.1",
+            "version": "3.3.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/silverstripe/silverstripe-asset-admin.git",
-                "reference": "dee2131aa4e19ea637110da10235ca583375d6c1"
+                "reference": "0f80920f124b339eb30c39eae7535f654d31b649"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/silverstripe/silverstripe-asset-admin/zipball/dee2131aa4e19ea637110da10235ca583375d6c1",
-                "reference": "dee2131aa4e19ea637110da10235ca583375d6c1",
+                "url": "https://api.github.com/repos/silverstripe/silverstripe-asset-admin/zipball/0f80920f124b339eb30c39eae7535f654d31b649",
+                "reference": "0f80920f124b339eb30c39eae7535f654d31b649",
                 "shasum": ""
             },
             "require": {
@@ -2568,23 +2572,23 @@
             "description": "Asset management for the SilverStripe CMS",
             "support": {
                 "issues": "https://github.com/silverstripe/silverstripe-asset-admin/issues",
-                "source": "https://github.com/silverstripe/silverstripe-asset-admin/tree/3.3.1"
+                "source": "https://github.com/silverstripe/silverstripe-asset-admin/tree/3.3.2"
             },
-            "time": "2026-11-01T22:28:11+00:00",
-            "published-time": "2026-11-01T22:51:23+00:00"
+            "time": "2026-12-04T07:31:10+00:00",
+            "published-time": "2026-12-04T08:02:51+00:00"
         },
         {
             "name": "silverstripe/assets",
-            "version": "3.3.4",
+            "version": "3.3.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/silverstripe/silverstripe-assets.git",
-                "reference": "bc40de088625666c01f7fc071bdff4314337d227"
+                "reference": "46fa14b63e29f89d69a35473046165f1364533a3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/silverstripe/silverstripe-assets/zipball/bc40de088625666c01f7fc071bdff4314337d227",
-                "reference": "bc40de088625666c01f7fc071bdff4314337d227",
+                "url": "https://api.github.com/repos/silverstripe/silverstripe-assets/zipball/46fa14b63e29f89d69a35473046165f1364533a3",
+                "reference": "46fa14b63e29f89d69a35473046165f1364533a3",
                 "shasum": ""
             },
             "require": {
@@ -2640,23 +2644,23 @@
             ],
             "support": {
                 "issues": "https://github.com/silverstripe/silverstripe-assets/issues",
-                "source": "https://github.com/silverstripe/silverstripe-assets/tree/3.3.4"
+                "source": "https://github.com/silverstripe/silverstripe-assets/tree/3.3.5"
             },
-            "time": "2026-11-19T10:37:26+00:00",
-            "published-time": "2026-11-19T10:42:08+00:00"
+            "time": "2026-12-04T07:31:11+00:00",
+            "published-time": "2026-12-04T07:46:50+00:00"
         },
         {
             "name": "silverstripe/cms",
-            "version": "6.3.1",
+            "version": "6.3.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/silverstripe/silverstripe-cms.git",
-                "reference": "bdbf72d326ff8133278f1640e0606fb00805b521"
+                "reference": "b2541ab9264b1dc1dee38f0cca457489060a0aca"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/silverstripe/silverstripe-cms/zipball/bdbf72d326ff8133278f1640e0606fb00805b521",
-                "reference": "bdbf72d326ff8133278f1640e0606fb00805b521",
+                "url": "https://api.github.com/repos/silverstripe/silverstripe-cms/zipball/b2541ab9264b1dc1dee38f0cca457489060a0aca",
+                "reference": "b2541ab9264b1dc1dee38f0cca457489060a0aca",
                 "shasum": ""
             },
             "require": {
@@ -2713,10 +2717,10 @@
             ],
             "support": {
                 "issues": "https://github.com/silverstripe/silverstripe-cms/issues",
-                "source": "https://github.com/silverstripe/silverstripe-cms/tree/6.3.1"
+                "source": "https://github.com/silverstripe/silverstripe-cms/tree/6.3.3"
             },
-            "time": "2026-10-29T20:20:34+00:00",
-            "published-time": "2026-10-29T20:30:30+00:00"
+            "time": "2026-12-04T07:31:12+00:00",
+            "published-time": "2026-12-04T07:51:13+00:00"
         },
         {
             "name": "silverstripe/config",
@@ -2827,16 +2831,16 @@
         },
         {
             "name": "silverstripe/framework",
-            "version": "6.3.12",
+            "version": "6.3.16",
             "source": {
                 "type": "git",
                 "url": "https://github.com/silverstripe/silverstripe-framework.git",
-                "reference": "87b1917600e3d13fa332f4757a76d2964096a9f9"
+                "reference": "731ed1ffcd0e4a5732d7cb72e087e95d40fdaf0c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/silverstripe/silverstripe-framework/zipball/87b1917600e3d13fa332f4757a76d2964096a9f9",
-                "reference": "87b1917600e3d13fa332f4757a76d2964096a9f9",
+                "url": "https://api.github.com/repos/silverstripe/silverstripe-framework/zipball/731ed1ffcd0e4a5732d7cb72e087e95d40fdaf0c",
+                "reference": "731ed1ffcd0e4a5732d7cb72e087e95d40fdaf0c",
                 "shasum": ""
             },
             "require": {
@@ -2971,10 +2975,10 @@
             ],
             "support": {
                 "issues": "https://github.com/silverstripe/silverstripe-framework/issues",
-                "source": "https://github.com/silverstripe/silverstripe-framework/tree/6.3.12"
+                "source": "https://github.com/silverstripe/silverstripe-framework/tree/6.3.16"
             },
-            "time": "2026-11-30T04:24:12+00:00",
-            "published-time": "2026-11-30T04:40:00+00:00"
+            "time": "2026-12-04T07:31:12+00:00",
+            "published-time": "2026-12-04T07:57:03+00:00"
         },
         {
             "name": "silverstripe/mimevalidator",
@@ -4963,16 +4967,16 @@
         },
         {
             "name": "symfony/polyfill-intl-grapheme",
-            "version": "v1.43.3",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-intl-grapheme.git",
-                "reference": "5a8f33c87aeecffce24e721b5064fab05f4becf8"
+                "reference": "68f4e4ee12c3f5195dc32ba01e9a2fb56c998ea9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-intl-grapheme/zipball/5a8f33c87aeecffce24e721b5064fab05f4becf8",
-                "reference": "5a8f33c87aeecffce24e721b5064fab05f4becf8",
+                "url": "https://api.github.com/repos/symfony/polyfill-intl-grapheme/zipball/68f4e4ee12c3f5195dc32ba01e9a2fb56c998ea9",
+                "reference": "68f4e4ee12c3f5195dc32ba01e9a2fb56c998ea9",
                 "shasum": ""
             },
             "require": {
@@ -5021,7 +5025,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-intl-grapheme/tree/v1.43.3"
+                "source": "https://github.com/symfony/polyfill-intl-grapheme/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -5041,8 +5045,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-15T09:18:53+00:00",
-            "published-time": "2026-10-28T10:07:44+00:00"
+            "time": "2026-12-05T12:29:26+00:00",
+            "published-time": "2026-12-05T15:40:28+00:00"
         },
         {
             "name": "symfony/polyfill-intl-idn",
@@ -5220,16 +5224,16 @@
         },
         {
             "name": "symfony/polyfill-mbstring",
-            "version": "v1.43.3",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-mbstring.git",
-                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a"
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/122889ed24dc000165bcbfd77ec412f15cbdfc6a",
-                "reference": "122889ed24dc000165bcbfd77ec412f15cbdfc6a",
+                "url": "https://api.github.com/repos/symfony/polyfill-mbstring/zipball/405fab322b57b5de45db8af1b1ef00d2190c8637",
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637",
                 "shasum": ""
             },
             "require": {
@@ -5281,7 +5285,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.43.3"
+                "source": "https://github.com/symfony/polyfill-mbstring/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -5301,8 +5305,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-28T09:35:49+00:00",
-            "published-time": "2026-10-28T10:07:45+00:00"
+            "time": "2026-12-05T12:29:41+00:00",
+            "published-time": "2026-12-05T15:40:28+00:00"
         },
         {
             "name": "symfony/polyfill-php80",
@@ -5391,16 +5395,16 @@
         },
         {
             "name": "symfony/polyfill-php83",
-            "version": "v1.43.0",
+            "version": "v1.44.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/polyfill-php83.git",
-                "reference": "80ccff923a8d61f73ebe9da0aa94e25232f004ce"
+                "reference": "8d93f651f4021e21a5f4bf8d993062bd7665d1b0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/polyfill-php83/zipball/80ccff923a8d61f73ebe9da0aa94e25232f004ce",
-                "reference": "80ccff923a8d61f73ebe9da0aa94e25232f004ce",
+                "url": "https://api.github.com/repos/symfony/polyfill-php83/zipball/8d93f651f4021e21a5f4bf8d993062bd7665d1b0",
+                "reference": "8d93f651f4021e21a5f4bf8d993062bd7665d1b0",
                 "shasum": ""
             },
             "require": {
@@ -5447,7 +5451,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https://github.com/symfony/polyfill-php83/tree/v1.43.0"
+                "source": "https://github.com/symfony/polyfill-php83/tree/v1.44.1"
             },
             "funding": [
                 {
@@ -5467,8 +5471,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-25T15:50:05+00:00",
-            "published-time": "2026-09-30T10:23:43+00:00"
+            "time": "2026-12-05T12:29:41+00:00",
+            "published-time": "2026-12-05T15:40:21+00:00"
         },
         {
             "name": "symfony/service-contracts",
@@ -6760,16 +6764,16 @@
         },
         {
             "name": "entropy/entropy",
-            "version": "0.4.37",
+            "version": "0.4.40",
             "source": {
                 "type": "git",
                 "url": "https://github.com/TomasVotruba/entropy.git",
-                "reference": "57bd06e1652f3c38148944b4880ee3b6e6284da3"
+                "reference": "935a08f76d82c08d27831131e60305f62774f780"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TomasVotruba/entropy/zipball/57bd06e1652f3c38148944b4880ee3b6e6284da3",
-                "reference": "57bd06e1652f3c38148944b4880ee3b6e6284da3",
+                "url": "https://api.github.com/repos/TomasVotruba/entropy/zipball/935a08f76d82c08d27831131e60305f62774f780",
+                "reference": "935a08f76d82c08d27831131e60305f62774f780",
                 "shasum": ""
             },
             "require": {
@@ -6805,23 +6809,23 @@
             "description": "Entropy framework",
             "support": {
                 "issues": "https://github.com/TomasVotruba/entropy/issues",
-                "source": "https://github.com/TomasVotruba/entropy/tree/0.4.37"
+                "source": "https://github.com/TomasVotruba/entropy/tree/0.4.40"
             },
-            "time": "2026-11-14T16:57:42+00:00",
-            "published-time": "2026-11-14T16:57:58+00:00"
+            "time": "2026-12-01T18:48:32+00:00",
+            "published-time": "2026-12-01T18:50:52+00:00"
         },
         {
             "name": "fidry/cpu-core-counter",
-            "version": "1.4.1",
+            "version": "1.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/theofidry/cpu-core-counter.git",
-                "reference": "d384a7d0d6e67aa497327260ca95023e92dc2032"
+                "reference": "89ae8704b52a5a762789503878ed632fc172b3cc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/theofidry/cpu-core-counter/zipball/d384a7d0d6e67aa497327260ca95023e92dc2032",
-                "reference": "d384a7d0d6e67aa497327260ca95023e92dc2032",
+                "url": "https://api.github.com/repos/theofidry/cpu-core-counter/zipball/89ae8704b52a5a762789503878ed632fc172b3cc",
+                "reference": "89ae8704b52a5a762789503878ed632fc172b3cc",
                 "shasum": ""
             },
             "require": {
@@ -6862,7 +6866,7 @@
             ],
             "support": {
                 "issues": "https://github.com/theofidry/cpu-core-counter/issues",
-                "source": "https://github.com/theofidry/cpu-core-counter/tree/1.4.1"
+                "source": "https://github.com/theofidry/cpu-core-counter/tree/1.5.0"
             },
             "funding": [
                 {
@@ -6870,8 +6874,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-09-29T22:11:39+00:00",
-            "published-time": "2026-09-29T22:12:43+00:00"
+            "time": "2026-12-02T09:50:32+00:00",
+            "published-time": "2026-12-02T09:53:45+00:00"
         },
         {
             "name": "infection/abstract-testframework-adapter",
