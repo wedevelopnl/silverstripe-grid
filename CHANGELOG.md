@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **BREAKING (custom API consumers): `PATCH /admin/grid/api/setPublished` is gone** — the route published or unpublished a single element on a page on its own. The editor has no such action: a page's blocks are published by publishing the page, and the client code that once called the route was removed as unused. A request to it now returns 404. Tooling built on it should publish the page instead (`$page->publishRecursive()`). The block library's `PATCH /admin/grid-shared-blocks/api/setPublished` is unaffected. This supersedes the 6.0.0-beta.1 note that `api/publish` and `api/unpublish` collapsed into `api/setPublished`.
 
+### Fixed
+
+- **A userforms form page lists its submissions again** — since 6.0.0-beta.6 the Submissions tab of every `UserDefinedForm` page showed "No items found" on a site with userforms installed. The submissions were saved all along, and the tab shows them again, older ones included; no task to run. The `HostPage` relation that beta.6 added to `SubmittedForm` is a `SiteTree` relation, and a form page is a `SiteTree`, so the ORM joined the page's `Submissions` on `HostPageID` (only filled for the grid's Form element) instead of the polymorphic `Parent`. The grid now names the join field: `UserDefinedForm.has_many.Submissions` is `SubmittedForm.Parent`. A project that set this itself as a workaround can drop it.
+
 ### Dependencies
 
 - `wedevelopnl/silverstripe-e2e` 0.2.1 → 0.3.0 (all three pins), which brings `wedevelopnl/silverstripe-fixtures` 0.1.2 into the dev harness

@@ -18,6 +18,7 @@ use SilverStripe\UserForms\Model\EditableFormField;
 use SilverStripe\UserForms\Model\EditableFormField\EditableTextField;
 use SilverStripe\UserForms\Model\Recipient\EmailRecipient;
 use SilverStripe\UserForms\Model\Submission\SubmittedForm;
+use SilverStripe\UserForms\Model\UserDefinedForm;
 use SilverStripe\Versioned\Versioned;
 use WeDevelop\Grid\Model\Column;
 use WeDevelop\Grid\Model\SharedBlock;
@@ -245,8 +246,26 @@ final class UserFormElementSubmissionTest extends FunctionalTest
 
         self::assertEqualsCanonicalizing(
             [(int) $first->ID, (int) $second->ID],
-            array_map('intval', SubmittedForm::get()->filter('ParentID', $form->ID)->column('HostPageID')),
+            array_map('intval', $form->Submissions()->column('HostPageID')),
         );
+    }
+
+    public function testFormPageListsItsOwnSubmissions(): void
+    {
+        $page = UserDefinedForm::create();
+        $page->Title = 'Contact';
+        $page->write();
+        $field = EditableTextField::create();
+        $field->Title = 'Name';
+        $page->Fields()->add($field);
+        $page->publishRecursive();
+
+        $this->visit($page);
+        $this->post($this->liveLink($page, 'Form'), [$field->Name => 'A visitor', 'action_process' => 'Submit']);
+
+        $submission = $page->Submissions()->first();
+        self::assertInstanceOf(SubmittedForm::class, $submission);
+        self::assertSame(['A visitor'], $submission->Values()->column('Value'));
     }
 
     #[DataProvider('saveSubmissionsProvider')]
