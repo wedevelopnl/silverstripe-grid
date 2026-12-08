@@ -14,3 +14,9 @@ SilverStripe\UserForms\Control\UserDefinedFormController:
 SilverStripe\UserForms\Model\Submission\SubmittedForm:
   extensions:
     GridHostPage: WeDevelop\Grid\UserForms\SubmittedFormHostPageExtension
+
+# A form page is a SiteTree, so the unqualified relation would join on the
+# extension's HostPage instead of the submission's polymorphic Parent.
+SilverStripe\UserForms\Model\UserDefinedForm:
+  has_many:
+    Submissions: SilverStripe\UserForms\Model\Submission\SubmittedForm.Parent
