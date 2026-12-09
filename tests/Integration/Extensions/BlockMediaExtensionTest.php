@@ -652,20 +652,23 @@ final class BlockMediaExtensionTest extends SapphireTest
         self::assertSame('4/8 (media/content)', $source[8]);
     }
 
-    public function testMediaPositionIsOfferedAtEveryContentColumnWidth(): void
+    /**
+     * Display-logic runs in the browser, so this pins the rule it is given;
+     * media-elements.spec.ts drives the fields' visibility at Full width.
+     */
+    public function testAtFullWidthOnlyMediaPositionStaysOffered(): void
     {
         $fields = $this->createContentElement()->getCMSFields();
 
         $mediaPosition = $fields->dataFieldByName('MediaPosition');
-        $verticalAlignment = $fields->dataFieldByName('VerticalAlignment');
-        $gapSize = $fields->dataFieldByName('GapSize');
         self::assertNotNull($mediaPosition);
-        self::assertNotNull($verticalAlignment);
-        self::assertNotNull($gapSize);
-
         self::assertNull($mediaPosition->getDisplayLogicCriteria());
-        self::assertNotNull($verticalAlignment->getDisplayLogicCriteria());
-        self::assertNotNull($gapSize->getDisplayLogicCriteria());
+
+        foreach (['VerticalAlignment', 'GapSize'] as $name) {
+            $criteria = $fields->dataFieldByName($name)?->getDisplayLogicCriteria();
+            self::assertNotNull($criteria, $name);
+            self::assertSame("(this.findHolder('ContentColumns').evaluateGreaterThan('0'))", $criteria->toScript(), $name);
+        }
     }
 
     public function testContentColumnOptionsReserveTwoMediaColumns(): void
