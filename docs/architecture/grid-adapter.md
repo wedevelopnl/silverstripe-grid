@@ -84,9 +84,9 @@ final class YourAdapter extends GridAdapter
     /** @var array<string, ?string> */
     private static array $aspect_ratio_classes = [
         'auto' => null,
-        '1x1' => 'aspect-square',
-        '4x3' => 'aspect-4/3',
-        '16x9' => 'aspect-video',
+        '1x1' => 'aspect-square *:w-full *:h-full',
+        '4x3' => 'aspect-4/3 *:w-full *:h-full',
+        '16x9' => 'aspect-video *:w-full *:h-full',
     ];
     /** @var array<string, string> */
     private static array $vertical_alignment_classes = [
@@ -151,7 +151,7 @@ All properties are `private static` on `GridAdapter`. Preset subclasses override
 
 | Property | Type | Purpose |
 |----------|------|---------|
-| `aspect_ratio_classes` | `array<string, ?string>` | AspectRatio value → CSS class. **Must declare every `AspectRatio` enum case** — `GridAdapter::getAspectRatioClass()` throws `InvalidGridValueException` on a missing key (fail-fast rather than render broken markup). Use `null` for the "no constraint" value (e.g. `'auto' => null`). |
+| `aspect_ratio_classes` | `array<string, ?string>` | AspectRatio value → CSS class. **Must declare every `AspectRatio` enum case** — `GridAdapter::getAspectRatioClass()` throws `InvalidGridValueException` on a missing key (fail-fast rather than render broken markup). Use `null` for the "no constraint" value (e.g. `'auto' => null`). The box holds a video player too, so the class must also size the box's child to fill it: Bootstrap's `ratio` does, a Tailwind `aspect-*` utility needs `*:w-full *:h-full` beside it. The 16:9 class also boxes every video left on Auto. |
 | `vertical_alignment_classes` | `array<string, string>` | VerticalAlignment value → CSS class |
 | `order_class_format` | `string` | Fixed order (`%d` = position 1 or 2) |
 | `responsive_order_format` | `string` | Responsive order (`%1$s` = viewport, `%2$d` = position) |
