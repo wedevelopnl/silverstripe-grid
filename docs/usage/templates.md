@@ -203,6 +203,28 @@ An element carrying `MediaExtension` — the shipped `MediaElement`, or any elem
 
 The include handles image/video discrimination, aspect-ratio wrapping, captions, and responsive image sizing via the grid adapter's `getContainerMaxWidth()` + `getColumnPixelWidth()` methods. Override the include's template in your theme to customise wrapping markup; neither extension needs to change.
 
+What the include renders:
+
+- **Image sizes.** Up to three versions of the image, at half, once and twice its layout width, offered through `srcset` with width descriptors. No version is wider than the upload (`ScaleMaxWidth` on Auto, `FillMax` for a fixed ratio), and versions of the same width collapse to one; with only one left, there is no `srcset` or `sizes`. The `width` and `height` attributes are those of the file in `src`.
+- **Focus point.** With [`jonom/focuspoint`](https://packagist.org/packages/jonom/focuspoint) installed, an image with a fixed ratio is cropped with `FocusFillMax`, so the focus point an editor sets stays in view. Without it, the crop is centred. An image on Auto is never cropped.
+- **Alt text and caption.** With a caption, the image's `alt` is empty and the caption is the `figcaption`, so a screen reader reads it once. Without one, the `alt` is the image file's title.
+- **Video.** The player sits in a `figure` with the caption as `figcaption`. Its `title` is the video's name, else the block title. On Auto it is boxed in the adapter's 16:9 class; the Tailwind preset's ratio classes carry `*:w-full *:h-full` so the player fills the box.
+
+The values the include reads, for a theme copy of it:
+
+| Value | Holds |
+|---|---|
+| `$MediaImageSourceURL` | URL of the version at the layout width (the 1× version); `null` without an image or a generated version |
+| `$MediaImageSrcset` | the `srcset` value, narrowest first; empty with one version |
+| `$MediaImageSizes` | the `sizes` value: `(min-width: <bp>px) <layout width>px, 100vw`, where `<bp>` is the smallest viewport at which the container reaches its maximum width |
+| `$MediaImageRealWidth`, `$MediaImageRealHeight` | the width and height of the file in `src` |
+| `$MediaImageAlt` | the `alt` value: empty beside a caption, the image title without one |
+| `$MediaImageWidth`, `$MediaImageHeight` | the layout size the versions are computed from |
+| `$MediaRatioClass` | the chosen ratio's class; `null` on Auto (an image on Auto keeps its own shape) |
+| `$MediaVideoRatioClass` | the chosen ratio's class, or the 16:9 class on Auto |
+
+`ContentElement.ss` places the media by its **Media position** at every content column width. At full width, "Before content" (and an unset value) renders the media above the text, "After content" renders the text first, and "After content on desktop" stacks both in the layout row, full width each, with the adapter's order classes: media first on small screens, below the text from the default viewport up.
+
 ## Admin toolbar menu
 
 With [`wedevelopnl/silverstripe-admintoolbar`](https://packagist.org/packages/wedevelopnl/silverstripe-admintoolbar) installed, the front-end toolbar gains a **Grid** menu. It maps the current page's grid zone by zone — sections, rows, columns, content elements and shared-block placements — with a link to each item's editor. A placement is one item and links to its block in the shared-block library.

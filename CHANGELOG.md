@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Upgrading
+
+1. **Clear the block-output cache if you cache grid output** (`keys-for-cache`) — the media markup changes (sizes, alt text, figure around a video), while cache keys follow content, not code, so cached blocks keep the old markup until the cache is cleared.
+2. **Check full-width blocks that hold "After content"** — "Media position" now applies at full width too (see Changed). A block at "Full width (no side-by-side)" whose position was set to "After content" earlier, under a side-by-side split, or by the SS5→SS6 migration (`FieldMapper` maps the legacy order whatever the split) now shows its media below the text. How many such blocks a site has is unknown; set them back to "Before content" where the media belongs above.
+3. **Update theme copies of `MediaBlock.ss`** — a theme that overrides `WeDevelop/Grid/Includes/MediaBlock.ss` gets none of the image and video changes below until it is updated. `$MediaImageSourceURL` keeps working (now the 1× version, never an enlarged file); the new values are listed in [Responsive images](docs/usage/templates.md#responsive-images-mediaextension).
+
+### Changed
+
+- **A block's image comes in sizes that fit the screen, never enlarged** — an image of a block carrying `MediaExtension` or `BlockMediaExtension` is offered at half, once and twice its layout width through `srcset` and `sizes`, so a phone downloads a smaller file and a high-resolution screen a sharper one. Only the non-enlarging `ScaleMaxWidth` and `FillMax` are used: an upload smaller than its space is sent at its own size, and `width`/`height` are those of the served file. Up to three versions per image are generated on its first view after the update, where there was one.
+- **Images crop around the editor's focus point with `jonom/focuspoint`** — on a site that has the package installed (optional, now in `suggest`), an image with a fixed ratio is cropped with `FocusFillMax`. Without it, crops stay centred.
+- **A caption is read once** — beside a caption, the image's `alt` is empty; without one, the `alt` is the image file's title instead of the block's title. A video's caption is now the `figcaption` of a `figure`, and its player (and overlay image) is named by the video's own name, else the block title.
+- **A video on Auto fills its block in 16:9** — the player is boxed in the adapter's 16:9 class instead of rendering as a bare iframe. The Tailwind preset's `aspect_ratio_classes` gain `*:w-full *:h-full` so the player fills the box; a project overriding them needs the same. Sites that styled the bare player themselves get the box around it.
+- **"Media position" is offered at full width** — "Vertical alignment" and "Gap size" stay side-by-side only. At full width, "Before content" (and an unset value) renders exactly as before, "After content" renders the text first, and "After content on desktop" stacks media and text with the adapter's order classes.
+
 ### Removed
 
 - **BREAKING (custom API consumers): `PATCH /admin/grid/api/setPublished` is gone** — the route published or unpublished a single element on a page on its own. The editor has no such action: a page's blocks are published by publishing the page, and the client code that once called the route was removed as unused. A request to it now returns 404. Tooling built on it should publish the page instead (`$page->publishRecursive()`). The block library's `PATCH /admin/grid-shared-blocks/api/setPublished` is unaffected. This supersedes the 6.0.0-beta.1 note that `api/publish` and `api/unpublish` collapsed into `api/setPublished`.
@@ -22,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Developer Experience
 
 - **E2E and PHPUnit test data load in bulk** (contributors only) — silverstripe-e2e 0.3.0 loads fixtures through `wedevelopnl/silverstripe-fixtures`, which inserts each table's rows at once without `write()` and clears by a ledger of what it loaded plus `FixtureLoader.reset_classes` (`Page`, `GridElement`, `SharedBlock`, in `_config/dev.yml`). All E2E fixtures are rewritten for it: every page states its `Sort`, every record that must be live carries `'@published': true` (publishing no longer cascades), modified records use `@draft`, the media fixtures declare their image as `Folder` + `Image` records, and the named-fixture registry and post-actions in `_config/dev.yml` are gone. Specs load a file by name (`loadFixture(request, 'ElementTree.yml')`), get flat `Class.identifier → id` ids back and build front-end addresses from the stated `URLSegment`. `task seed-fixture` takes a file name: `FIXTURE=ComplexPage.yml`. The PHPUnit suites load their `$fixture_file` YAML through the same loader's `FixtureTestState`, switched on by the harness-only `.docker/app/_config/fixtures.yml`. After pulling: run `composer update wedevelopnl/silverstripe-e2e --with-dependencies` on the host (its lock is not committed, so `composer install` keeps 0.2.1, and the Playwright client is imported from the host vendor), then rebuild and recreate the containers (`task build`, then `docker compose -f .docker/compose.yml --profile modules up -d --force-recreate --wait app app-modules`). See [E2E fixture protocol](docs/testing/e2e-fixtures.md).
+- **The optional-modules testbed installs `jonom/focuspoint`** (contributors only) — a new `focuspoint` PHPUnit suite, run by `task test-modules`, tests focus-point crops there. Rebuild the containers after pulling (`task build`, then recreate them as above), since `phpunit.xml.dist`, the modules lock and the Tailwind testbed stylesheet are baked into the images.
 
 ## [6.0.0-beta.6] - 2026-11-10
 

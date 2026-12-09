@@ -590,9 +590,9 @@ Note for migrations: the SS5→SS6 default class map targets `ContentElement`, s
 
 **Relationships**: `has_one` to `MediaImage` and `VideoCustomThumbnail` (both `Image`), with `owns`, `cascade_deletes`, and `cascade_duplicates`.
 
-**Responsive image sizing**: Calculates pixel width from the media's column span via `GridAdapterInterface::getColumnPixelWidth()`. `MediaExtension` spans the full grid (an element cannot see its containing column's width); `BlockMediaExtension` overrides `getMediaColumnSpan()` to subtract the content columns. Resizes images via SilverStripe's `Fill()` (when aspect ratio set) or `ScaleWidth()` (auto ratio).
+**Responsive image sizing**: Calculates pixel width from the media's column span via `GridAdapterInterface::getColumnPixelWidth()`. `MediaExtension` spans the full grid (an element cannot see its containing column's width); `BlockMediaExtension` overrides `getMediaColumnSpan()` to subtract the content columns. Serves the image at 0.5×, 1× and 2× that width through the non-enlarging `FillMax()` (aspect ratio set; `FocusFillMax()` when `jonom/focuspoint` is installed) or `ScaleMaxWidth()` (auto ratio), as `srcset`/`sizes` — see [Responsive images](../usage/templates.md#responsive-images-mediaextension).
 
-**Template integration**: The `WeDevelop/Grid/Includes/MediaBlock` include renders the media itself — aspect ratio wrapper and `<figure>/<figcaption>` markup. `MediaElement.ss` renders it alone; `ContentElement.ss` wraps it in the side-by-side row when `$IsLayoutMode`.
+**Template integration**: The `WeDevelop/Grid/Includes/MediaBlock` include renders the media itself — aspect ratio wrapper and `<figure>/<figcaption>` markup. `MediaElement.ss` renders it alone; `ContentElement.ss` wraps it in the side-by-side row when `$IsLayoutMode`, and at full width orders media and text by `MediaPosition`.
 
 ### DI Configuration
 
