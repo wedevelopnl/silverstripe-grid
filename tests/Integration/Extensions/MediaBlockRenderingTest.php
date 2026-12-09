@@ -44,6 +44,8 @@ final class MediaBlockRenderingTest extends SapphireTest
 
     private const BODY = '<p>Body text</p>';
 
+    private const IMAGE_TITLE = 'Boats';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -65,7 +67,7 @@ final class MediaBlockRenderingTest extends SapphireTest
     public function testALargeImageIsOfferedAtHalfOnceAndTwiceItsLayoutWidth(): void
     {
         $element = $this->createElement();
-        $this->attachImage($element, self::LARGE_IMAGE_PATH, 'Boats');
+        $this->attachImage($element, self::LARGE_IMAGE_PATH);
 
         $srcset = $this->parseSrcset($element->getMediaImageSrcset());
 
@@ -78,7 +80,7 @@ final class MediaBlockRenderingTest extends SapphireTest
     public function testALargeImageRendersItsSrcsetAndSizes(): void
     {
         $element = $this->createElement();
-        $this->attachImage($element, self::LARGE_IMAGE_PATH, 'Boats');
+        $this->attachImage($element, self::LARGE_IMAGE_PATH);
 
         $html = $element->forTemplate();
 
@@ -114,7 +116,7 @@ final class MediaBlockRenderingTest extends SapphireTest
     public function testASmallUploadIsServedAtItsOwnSizeWithoutASrcset(): void
     {
         $element = $this->createElement();
-        $this->attachImage($element, self::SMALL_IMAGE_PATH, 'Boats');
+        $this->attachImage($element, self::SMALL_IMAGE_PATH);
 
         $html = $element->forTemplate();
 
@@ -131,7 +133,7 @@ final class MediaBlockRenderingTest extends SapphireTest
     {
         $element = $this->createElement();
         $element->MediaRatio = AspectRatio::Square->value;
-        $this->attachImage($element, self::LARGE_IMAGE_PATH, 'Boats');
+        $this->attachImage($element, self::LARGE_IMAGE_PATH);
 
         // The 2x square cannot be 3072 wide: the source is only 1800 high.
         self::assertSame([768, 1536, 1800], array_values($this->parseSrcset($element->getMediaImageSrcset())));
@@ -164,7 +166,7 @@ final class MediaBlockRenderingTest extends SapphireTest
     {
         $element = $this->createElement();
         $element->MediaCaption = 'Harbour at dusk';
-        $this->attachImage($element, self::SMALL_IMAGE_PATH, 'Boats');
+        $this->attachImage($element, self::SMALL_IMAGE_PATH);
 
         $html = $element->forTemplate();
 
@@ -177,12 +179,12 @@ final class MediaBlockRenderingTest extends SapphireTest
     public function testAnUncaptionedImageIsDescribedByItsOwnTitleNotTheBlocks(): void
     {
         $element = $this->createElement();
-        $this->attachImage($element, self::SMALL_IMAGE_PATH, 'Boats');
+        $this->attachImage($element, self::SMALL_IMAGE_PATH);
 
         $html = $element->forTemplate();
 
-        self::assertSame('Boats', $element->getMediaImageAlt());
-        self::assertStringContainsString('alt="Boats"', $html);
+        self::assertSame(self::IMAGE_TITLE, $element->getMediaImageAlt());
+        self::assertStringContainsString(sprintf('alt="%s"', self::IMAGE_TITLE), $html);
         self::assertStringNotContainsString('<figcaption', $html);
     }
 
@@ -253,7 +255,7 @@ final class MediaBlockRenderingTest extends SapphireTest
     {
         $this->usePreset($preset);
         $element = $this->createElement();
-        $this->attachImage($element, self::SMALL_IMAGE_PATH, 'Boats');
+        $this->attachImage($element, self::SMALL_IMAGE_PATH);
 
         self::assertNull($element->getMediaRatioClass());
         self::assertStringNotContainsString($widescreenClass, $element->forTemplate());
@@ -274,7 +276,7 @@ final class MediaBlockRenderingTest extends SapphireTest
     {
         $element = $this->createElement();
         $element->MediaPosition = $position;
-        $this->attachImage($element, self::SMALL_IMAGE_PATH, 'Boats');
+        $this->attachImage($element, self::SMALL_IMAGE_PATH);
 
         $html = $element->forTemplate();
         $mediaAt = strpos($html, '<figure');
@@ -290,7 +292,7 @@ final class MediaBlockRenderingTest extends SapphireTest
     {
         $element = $this->createElement();
         $element->MediaPosition = MediaPosition::LastOnDesktop->value;
-        $this->attachImage($element, self::SMALL_IMAGE_PATH, 'Boats');
+        $this->attachImage($element, self::SMALL_IMAGE_PATH);
 
         $html = $element->forTemplate();
 
@@ -330,17 +332,15 @@ final class MediaBlockRenderingTest extends SapphireTest
         return $element;
     }
 
-    private function attachImage(ContentElement $element, string $path, string $title): Image
+    private function attachImage(ContentElement $element, string $path): void
     {
         $image = Image::create();
         $image->setFromLocalFile($path, 'media-' . basename($path));
-        $image->Title = $title;
+        $image->Title = self::IMAGE_TITLE;
         $image->write();
 
         $element->MediaType = 'image';
         $element->MediaImageID = $image->ID;
-
-        return $image;
     }
 
     /**
