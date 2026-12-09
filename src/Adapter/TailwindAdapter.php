@@ -80,12 +80,17 @@ final class TailwindAdapter extends GridAdapter
 
     private static string $offset_strategy = 'grid-placement';
 
-    /** @var array<string, ?string> */
+    /**
+     * The `*:` variants stretch the box's child: Bootstrap's `.ratio` sizes its
+     * child itself, a bare Tailwind aspect box leaves an iframe at its own 300x150.
+     *
+     * @var array<string, ?string>
+     */
     private static array $aspect_ratio_classes = [
         'auto' => null,
-        '1x1' => 'aspect-square',
-        '4x3' => 'aspect-4/3',
-        '16x9' => 'aspect-video',
+        '1x1' => 'aspect-square *:w-full *:h-full',
+        '4x3' => 'aspect-4/3 *:w-full *:h-full',
+        '16x9' => 'aspect-video *:w-full *:h-full',
     ];
 
     /** @var array<string, string> */

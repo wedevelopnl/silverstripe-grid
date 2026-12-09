@@ -77,33 +77,25 @@ class BlockMediaExtension extends MediaExtension
     /** Media column classes: base column + width + order. */
     public function getMediaColumnClasses(): string
     {
-        $classes = [];
+        $layout = $this->getContentLayoutAdapter();
+        $contentColumns = $this->getContentColumnsValue();
 
-        $baseClass = $this->getContentLayoutAdapter()->getBaseColumnClass();
-        if ($baseClass !== null) {
-            $classes[] = $baseClass;
-        }
-
-        $classes[] = $this->getContentLayoutAdapter()->getMediaWidthClass($this->getContentColumnsValue());
-        $classes[] = $this->getContentLayoutAdapter()->getMediaOrderClasses($this->getMediaPositionEnum());
-
-        return implode(' ', $classes);
+        return $this->getColumnClasses(
+            $contentColumns > 0 ? $layout->getMediaWidthClass($contentColumns) : $this->getFullWidthClass(),
+            $layout->getMediaOrderClasses($this->getMediaPositionEnum()),
+        );
     }
 
     /** Content column classes: base column + width + order. */
     public function getContentColumnClasses(): string
     {
-        $classes = [];
+        $layout = $this->getContentLayoutAdapter();
+        $contentColumns = $this->getContentColumnsValue();
 
-        $baseClass = $this->getContentLayoutAdapter()->getBaseColumnClass();
-        if ($baseClass !== null) {
-            $classes[] = $baseClass;
-        }
-
-        $classes[] = $this->getContentLayoutAdapter()->getContentWidthClass($this->getContentColumnsValue());
-        $classes[] = $this->getContentLayoutAdapter()->getContentOrderClasses($this->getMediaPositionEnum());
-
-        return implode(' ', $classes);
+        return $this->getColumnClasses(
+            $contentColumns > 0 ? $layout->getContentWidthClass($contentColumns) : $this->getFullWidthClass(),
+            $layout->getContentOrderClasses($this->getMediaPositionEnum()),
+        );
     }
 
     /** Directional padding class based on media position and gap size. */
@@ -164,7 +156,6 @@ class BlockMediaExtension extends MediaExtension
             _t(self::class . '.MEDIA_POSITION', 'Media position'),
             $this->getMediaPositionOptions(),
         );
-        $mediaPositionField->displayIf('ContentColumns')->isGreaterThan(0);
         $layoutTab->push($mediaPositionField);
 
         $verticalAlignmentField = DropdownField::create(
@@ -191,7 +182,7 @@ class BlockMediaExtension extends MediaExtension
      *
      * Clamped to at least 1: when ContentColumns >= the grid column count the
      * raw difference would be 0 or negative, which violates the positive-int
-     * contract expected by getColumnPixelWidth()/Fill()/ScaleWidth().
+     * contract expected by getColumnPixelWidth()/FillMax()/ScaleMaxWidth().
      *
      * @return positive-int
      */
@@ -206,6 +197,25 @@ class BlockMediaExtension extends MediaExtension
         }
 
         return max(1, $columnCount - $contentColumns);
+    }
+
+    private function getColumnClasses(string $widthClass, string $orderClasses): string
+    {
+        $baseClass = $this->getContentLayoutAdapter()->getBaseColumnClass();
+
+        return implode(' ', array_filter([$baseClass, $widthClass, $orderClasses], fn (?string $class): bool => $class !== null));
+    }
+
+    /**
+     * Every grid column, from the smallest viewport up: at full width media and
+     * text each take a whole row on every screen.
+     */
+    private function getFullWidthClass(): string
+    {
+        $adapter = $this->getOwner()->gridAdapter;
+        [$smallest] = $adapter->getViewports();
+
+        return $adapter->getWidthClass($smallest->key, $adapter->getColumnCount());
     }
 
     /** @return array<string, string> */

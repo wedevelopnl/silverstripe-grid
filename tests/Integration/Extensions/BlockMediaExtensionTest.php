@@ -342,7 +342,7 @@ final class BlockMediaExtensionTest extends SapphireTest
         $element = $this->createContentElement();
         $element->MediaRatio = AspectRatio::SixteenByNine->value;
 
-        self::assertSame('aspect-video', $element->getMediaRatioClass());
+        self::assertSame('aspect-video *:w-full *:h-full', $element->getMediaRatioClass());
     }
 
     public function testGetMediaImageWidthReturnsPixelValue(): void
@@ -650,6 +650,22 @@ final class BlockMediaExtensionTest extends SapphireTest
         self::assertSame('8/4 (media/content)', $source[4]);
         self::assertSame('7/5 (media/content)', $source[5]);
         self::assertSame('4/8 (media/content)', $source[8]);
+    }
+
+    public function testMediaPositionIsOfferedAtEveryContentColumnWidth(): void
+    {
+        $fields = $this->createContentElement()->getCMSFields();
+
+        $mediaPosition = $fields->dataFieldByName('MediaPosition');
+        $verticalAlignment = $fields->dataFieldByName('VerticalAlignment');
+        $gapSize = $fields->dataFieldByName('GapSize');
+        self::assertNotNull($mediaPosition);
+        self::assertNotNull($verticalAlignment);
+        self::assertNotNull($gapSize);
+
+        self::assertNull($mediaPosition->getDisplayLogicCriteria());
+        self::assertNotNull($verticalAlignment->getDisplayLogicCriteria());
+        self::assertNotNull($gapSize->getDisplayLogicCriteria());
     }
 
     public function testContentColumnOptionsReserveTwoMediaColumns(): void

@@ -2,17 +2,29 @@
 
 namespace SilverStripe\Assets;
 
-use SilverStripe\Assets\Storage\AssetContainer;
+use SilverStripe\Assets\Storage\DBFile;
 
 /**
  * Stub for ImageManipulation — corrects return types that are nullable at runtime
  * (file missing from filesystem, backend unavailable, generation disabled).
+ *
+ * FocusFillMax() comes from the optional jonom/focuspoint, absent from the
+ * container PHPStan runs in; src/Extensions/MediaExtension.php calls it only
+ * after hasMethod().
+ *
+ * @method DBFile|Image|null FocusFillMax(int $width, int $height)
  */
 trait ImageManipulation
 {
-    /** @return AssetContainer|null */
+    /** @return DBFile|null */
     public function ScaleWidth($width) {}
 
-    /** @return AssetContainer|null */
+    /** @return DBFile|null */
+    public function ScaleMaxWidth($width) {}
+
+    /** @return DBFile|null */
     public function Fill($width, $height) {}
+
+    /** @return DBFile|null */
+    public function FillMax($width, $height) {}
 }
