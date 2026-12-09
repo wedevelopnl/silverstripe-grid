@@ -80,13 +80,14 @@ test.describe('Media elements', () => {
       const verticalAlignmentHolder = page.locator('[id$="_VerticalAlignment_Holder"]')
       const gapSizeHolder = page.locator('[id$="_GapSize_Holder"]')
 
-      // Initial state: full width is selected, dependent fields are hidden
+      // Initial state: full width is selected. Media position is offered at every
+      // width; alignment and gap only mean something side by side.
       await expect(fullWidthOption).toBeChecked()
-      await expect(mediaPositionHolder).toBeHidden()
+      await expect(mediaPositionHolder).toBeVisible()
       await expect(verticalAlignmentHolder).toBeHidden()
       await expect(gapSizeHolder).toBeHidden()
 
-      // Select a column split — dependent fields appear, selected state moves
+      // Select a column split — the side-by-side fields appear, selected state moves
       await splitLabel8.click()
       await expect(splitOption8).toBeChecked()
       await expect(fullWidthOption).not.toBeChecked()
@@ -101,11 +102,11 @@ test.describe('Media elements', () => {
       // Dependent fields remain visible for any non-zero split
       await expect(mediaPositionHolder).toBeVisible()
 
-      // Switch back to full width — dependent fields hide again
+      // Switch back to full width — the side-by-side fields hide again
       await fullWidthLabel.click()
       await expect(fullWidthOption).toBeChecked()
       await expect(splitOption6).not.toBeChecked()
-      await expect(mediaPositionHolder).toBeHidden()
+      await expect(mediaPositionHolder).toBeVisible()
       await expect(verticalAlignmentHolder).toBeHidden()
       await expect(gapSizeHolder).toBeHidden()
     })
@@ -173,18 +174,17 @@ test.describe('Media elements', () => {
       const liveUrl = '/e2e-media-elements'
       await page.goto(liveUrl)
 
-      // The image is what the visitor sees — locate it by its accessible role
-      // and the alt text derived from the caption.
-      const img = page.getByRole('img', { name: 'Test media caption', exact: true })
+      // The caption is the figure's only spoken text: the image beside it has an
+      // empty alt, which takes it out of the accessibility tree, so it is found
+      // through the figure that holds the caption.
+      const mediaFigure = page.getByRole('figure').filter({ hasText: 'Test media caption' })
+      const img = mediaFigure.locator('img')
       await expect(img).toBeVisible()
+      await expect(img).toHaveAttribute('alt', '')
 
       // Image src is populated (resized/served by SilverStripe)
       const src = await img.getAttribute('src')
       expect(src).toBeTruthy()
-
-      // The image sits inside a <figure> (implicit ARIA role) with its caption.
-      const mediaFigure = page.getByRole('figure').filter({ has: img })
-      await expect(mediaFigure).toContainText('Test media caption')
 
       // The side-by-side layout renders the media (with its caption, asserted
       // above) alongside the element body text — assert on the content the
@@ -264,9 +264,106 @@ test.describe('Media elements', () => {
     await test.step('The live page shows the captioned image', async () => {
       await page.goto('/e2e-media-block')
 
-      const img = page.getByRole('img', { name: 'Harbour at dusk', exact: true })
+      // Captioned, so the image has an empty alt and is found through its figure.
+      const figure = page.getByRole('figure').filter({ hasText: 'Harbour at dusk' })
+      await expect(figure.locator('img')).toBeVisible()
+      await expect(figure.locator('img')).toHaveAttribute('alt', '')
+    })
+  })
+
+  test('content editor puts the image below the text at full width and visitors get a size that fits their screen', async ({
+    page,
+  }) => {
+    const fixture = await loadFixture(page.request, 'MediaElements.yml')
+    await page.goto(`/admin/pages/edit/show/${fixture['Page.e2e_page']}`)
+    await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
+
+    await test.step('Choose "After content" while the block stays full width', async () => {
+      await page.getByTestId('element-card').filter({ hasText: 'Media Element' }).click()
+      await page.getByRole('textbox', { name: 'Title', exact: true }).waitFor({ timeout: 15_000 })
+      await page.getByRole('tab', { name: 'Layout', exact: true }).click()
+
+      await expect(page.getByRole('radio', { name: /Full width/ })).toBeChecked()
+      await selectChosenValue(page, 'MediaPosition', 'last')
+
+      await page.getByRole('button', { name: /Save/ }).first().click()
+      await expect(page.getByText(/Saved/).first()).toBeVisible({ timeout: 15_000 })
+    })
+
+    await test.step('Publish the page', async () => {
+      await page.getByRole('link', { name: 'E2E Media Elements Page', exact: true }).click()
+      await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
+
+      await page.getByRole('button', { name: /Publish/ }).click()
+      await expect(page.getByRole('button', { name: /Published/ })).toBeVisible({
+        timeout: 15_000,
+      })
+    })
+
+    // Without a caption the image is described by its own title.
+    const img = page.getByRole('img', { name: 'Harbour photo', exact: true })
+
+    await test.step('The live page shows the image below the text', async () => {
+      await page.goto('/e2e-media-elements')
+
+      const text = page.getByText('Media element body content', { exact: true })
       await expect(img).toBeVisible()
-      await expect(page.getByRole('figure').filter({ has: img })).toContainText('Harbour at dusk')
+      const textBox = await text.boundingBox()
+      const imgBox = await img.boundingBox()
+      expect(textBox).not.toBeNull()
+      expect(imgBox).not.toBeNull()
+      expect(imgBox?.y ?? 0).toBeGreaterThanOrEqual((textBox?.y ?? 0) + (textBox?.height ?? 0))
+    })
+
+    const loadedWidth = async () => {
+      await img.scrollIntoViewIfNeeded()
+      await expect
+        .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+        .toBe(true)
+      return img.evaluate((el: HTMLImageElement) => el.naturalWidth)
+    }
+
+    await test.step('A phone downloads a smaller version than a desktop', async () => {
+      await page.setViewportSize({ width: 400, height: 900 })
+      await page.goto('/e2e-media-elements')
+      const phoneWidth = await loadedWidth()
+
+      await page.setViewportSize({ width: 1600, height: 900 })
+      await page.goto('/e2e-media-elements')
+      const desktopWidth = await loadedWidth()
+
+      expect(phoneWidth).toBeLessThan(desktopWidth)
+      // No version is wider than the 3200px upload.
+      expect(desktopWidth).toBeLessThanOrEqual(3200)
+    })
+  })
+
+  test('a visitor sees a video left on Auto as wide as its block, in widescreen', async ({
+    page,
+  }) => {
+    await loadFixture(page.request, 'MediaVideo.yml')
+
+    const player = page.getByTitle('Launch film', { exact: true })
+    const block = page.getByRole('figure').filter({ has: player })
+
+    await test.step('Open the live page with the video block', async () => {
+      await page.goto('/e2e-media-video')
+      await expect(player).toBeVisible()
+    })
+
+    await test.step('The player is as wide as its block', async () => {
+      const blockBox = await block.boundingBox()
+      const playerBox = await player.boundingBox()
+      expect(blockBox).not.toBeNull()
+      expect(playerBox).not.toBeNull()
+      expect(Math.abs((playerBox?.width ?? 0) - (blockBox?.width ?? 0))).toBeLessThanOrEqual(1)
+    })
+
+    await test.step('The player is 16:9', async () => {
+      const playerBox = await player.boundingBox()
+      const width = playerBox?.width ?? 0
+      expect(width).toBeGreaterThan(300)
+      expect(Math.abs((playerBox?.height ?? 0) - (width * 9) / 16)).toBeLessThanOrEqual(2)
     })
   })
 })

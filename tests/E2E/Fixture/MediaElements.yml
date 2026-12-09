@@ -2,7 +2,8 @@
 #
 # Structure:
 #   Page → Section → Row → Column → 2 ContentElements
-#     - media_element: MediaType='image', with the test image
+#     - media_element: MediaType='image', with the large test image (3200x1800, so
+#       every image size is smaller than the upload)
 #     - text_element: plain text (side-by-side layout context)
 
 Page:
@@ -49,7 +50,7 @@ WeDevelop\Grid\Model\ContentElement:
     MediaType: image
     Sort: 1
     Parent: =>WeDevelop\Grid\Model\Column.media_col
-    MediaImage: =>SilverStripe\Assets\Image.test_image
+    MediaImage: =>SilverStripe\Assets\Image.large_image
   text_element:
     Title: 'Text Element'
     HTML: '<p>Text element body content</p>'
@@ -66,8 +67,8 @@ SilverStripe\Assets\Folder:
 
 SilverStripe\Assets\Image:
   '@published': true
-  test_image:
-    Name: test-image.png
-    Title: 'test image'
+  large_image:
+    Name: test-image-large.jpg
+    Title: 'Harbour photo'
     Parent: =>SilverStripe\Assets\Folder.e2e_images
-    '@source': assets/test-image.png
+    '@source': assets/test-image-large.jpg

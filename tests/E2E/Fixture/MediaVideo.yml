@@ -1,0 +1,50 @@
+# E2E fixture for a content block holding a video whose ratio is left on Auto.
+#
+# Structure:
+#   Page → Section → Row → Column → ContentElement (video)
+#
+# The loader skips write(), so no oEmbed lookup runs: the embed fields are
+# stated here, and the player loads about:blank instead of a real provider.
+
+Page:
+  '@published': true
+  e2e_page:
+    Title: 'E2E Media Video Page'
+    URLSegment: 'e2e-media-video'
+    Sort: 1
+
+WeDevelop\Grid\Model\Section:
+  '@published': true
+  video_section:
+    Title: 'Video Section'
+    Sort: 1
+    Zone: main
+    Parent: =>Page.e2e_page
+
+WeDevelop\Grid\Model\Row:
+  '@published': true
+  video_row:
+    Title: 'Video Row'
+    Sort: 1
+    Parent: =>WeDevelop\Grid\Model\Section.video_section
+
+WeDevelop\Grid\Model\Column:
+  '@published': true
+  video_col:
+    Title: 'Video Column'
+    Sort: 1
+    Parent: =>WeDevelop\Grid\Model\Row.video_row
+    GridSettings: '{"default":{"width":12,"offset":0,"visible":true},"overrides":{}}'
+
+WeDevelop\Grid\Model\ContentElement:
+  '@published': true
+  video_element:
+    Title: 'Video Element'
+    HTML: '<p>Video element body content</p>'
+    MediaType: video
+    MediaRatio: auto
+    VideoURL: 'https://www.youtube.com/watch?v=example'
+    VideoEmbedURL: 'about:blank'
+    VideoEmbedName: 'Launch film'
+    Sort: 1
+    Parent: =>WeDevelop\Grid\Model\Column.video_col
