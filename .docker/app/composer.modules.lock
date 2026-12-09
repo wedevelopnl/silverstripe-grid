@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0a03f0494ba1b9143d5c692fa8b9dfde",
+    "content-hash": "56d10aed490b79d76cefd03d7073d610",
     "packages": [
         {
             "name": "composer/ca-bundle",
@@ -1155,6 +1155,78 @@
             ],
             "time": "2026-10-05T12:21:16+00:00",
             "published-time": "2026-10-10T06:28:14+00:00"
+        },
+        {
+            "name": "jonom/focuspoint",
+            "version": "6.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/jonom/silverstripe-focuspoint.git",
+                "reference": "2a78dae5da21c6672261514ef796e34254e12e20"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/jonom/silverstripe-focuspoint/zipball/2a78dae5da21c6672261514ef796e34254e12e20",
+                "reference": "2a78dae5da21c6672261514ef796e34254e12e20",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.1",
+                "silverstripe/asset-admin": "^3"
+            },
+            "require-dev": {
+                "silverstripe/recipe-testing": "^4"
+            },
+            "type": "silverstripe-vendormodule",
+            "extra": {
+                "expose": [
+                    "client"
+                ],
+                "branch-alias": {
+                    "dev-master": "3.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "JonoM\\FocusPoint\\": "src/",
+                    "JonoM\\FocusPoint\\Tests\\": "tests/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Jonathon Menz",
+                    "homepage": "http://jonathonmenz.com"
+                }
+            ],
+            "description": "Smarter automatic image cropping for Silverstripe",
+            "keywords": [
+                "crop",
+                "cropping",
+                "focus",
+                "focuspoint",
+                "image",
+                "silverstripe"
+            ],
+            "support": {
+                "issues": "https://github.com/jonom/silverstripe-focuspoint/issues",
+                "source": "https://github.com/jonom/silverstripe-focuspoint/tree/6.0.2"
+            },
+            "funding": [
+                {
+                    "url": "https://www.paypal.me/jmnz",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/jonom",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-09-28T18:56:20+00:00",
+            "published-time": "2026-09-28T18:57:22+00:00"
         },
         {
             "name": "league/csv",
@@ -6596,7 +6668,7 @@
             "dist": {
                 "type": "path",
                 "url": "/module",
-                "reference": "9faab09c133017d7e0b1aff9594be32fcc31e142"
+                "reference": "f387216367ef0710edb32446249a0fdcfe102ecb"
             },
             "require": {
                 "php": "^8.3",
@@ -6625,6 +6697,7 @@
                 "wernerkrauss/silverstripe-rector": "^1.0"
             },
             "suggest": {
+                "jonom/focuspoint": "Crops a block image with a fixed aspect ratio around the focus point an editor sets (^6.0)",
                 "silverstripe-terraformers/keys-for-cache": "Gives every grid element a cache key that changes with its content, for <% cached %> blocks (^3.0)",
                 "silverstripe/reports": "Enables the Grid Elements and Shared Blocks reports in CMS → Reports",
                 "silverstripe/userforms": "Adds a Form grid element: a CMS-built form whose fields, recipients and submissions belong to the block",

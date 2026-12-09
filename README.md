@@ -56,6 +56,7 @@ Optional:
 - `wedevelopnl/silverstripe-admintoolbar` — adds a Grid menu to the front-end admin toolbar, mapping the page's grid with edit links ([guide](docs/usage/templates.md#admin-toolbar-menu))
 - `silverstripe/userforms` (^7.1) — adds a Form grid element: a CMS-built form whose fields, recipients and submissions belong to the block ([guide](docs/usage/userforms.md))
 - `silverstripe-terraformers/keys-for-cache` (^3.0) — gives every grid element a cache key that follows its content, for `<% cached %>` blocks ([guide](docs/usage/keys-for-cache.md))
+- `jonom/focuspoint` (^6.0) — crops a block image with a fixed aspect ratio around the focus point an editor sets ([guide](docs/usage/templates.md#responsive-images-mediaextension))
 
 > **Conflict:** this module conflicts with `dnadesign/silverstripe-elemental` and replaces its functionality. Coming from Elemental? See the [migration guide](docs/migration.md).
 
