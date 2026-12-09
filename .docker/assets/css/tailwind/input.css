@@ -49,10 +49,12 @@
 @source inline("text-3xl");
 @source inline("text-4xl");
 
-/* Content layout: aspect ratios. */
+/* Content layout: aspect ratios, and the child-fill that stretches the player inside one. */
 @source inline("aspect-square");
 @source inline("aspect-video");
 @source inline("aspect-4/3");
+@source inline("*:w-full");
+@source inline("*:h-full");
 
 /* Content layout: vertical alignment. */
 @source inline("items-start");
