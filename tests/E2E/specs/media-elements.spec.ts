@@ -1,6 +1,16 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
 import { loadFixture, resetFixtures } from '../helpers/fixtures'
 import { selectChosenValue } from '../helpers/forms'
+
+async function publishFromBlockForm(page: Page, pageTitle: string): Promise<void> {
+  await page.getByRole('link', { name: pageTitle, exact: true }).click()
+  await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
+
+  await page.getByRole('button', { name: /Publish/ }).click()
+  await expect(page.getByRole('button', { name: /Published/ })).toBeVisible({
+    timeout: 15_000,
+  })
+}
 
 test.describe('Media elements', () => {
   test.afterAll(async ({ request }) => {
@@ -161,13 +171,7 @@ test.describe('Media elements', () => {
     })
 
     await test.step('Navigate back and publish page', async () => {
-      await page.getByRole('link', { name: 'E2E Media Elements Page', exact: true }).click()
-      await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
-
-      await page.getByRole('button', { name: /Publish/ }).click()
-      await expect(page.getByRole('button', { name: /Published/ })).toBeVisible({
-        timeout: 15_000,
-      })
+      await publishFromBlockForm(page, 'E2E Media Elements Page')
     })
 
     await test.step('Verify frontend rendering with media layout', async () => {
@@ -252,13 +256,7 @@ test.describe('Media elements', () => {
     })
 
     await test.step('Navigate back and publish the page', async () => {
-      await page.getByRole('link', { name: 'E2E Media Block Page', exact: true }).click()
-      await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
-
-      await page.getByRole('button', { name: /Publish/ }).click()
-      await expect(page.getByRole('button', { name: /Published/ })).toBeVisible({
-        timeout: 15_000,
-      })
+      await publishFromBlockForm(page, 'E2E Media Block Page')
     })
 
     await test.step('The live page shows the captioned image', async () => {
@@ -291,13 +289,7 @@ test.describe('Media elements', () => {
     })
 
     await test.step('Publish the page', async () => {
-      await page.getByRole('link', { name: 'E2E Media Elements Page', exact: true }).click()
-      await expect(page.getByTestId('grid-editor-loading')).toBeHidden({ timeout: 15_000 })
-
-      await page.getByRole('button', { name: /Publish/ }).click()
-      await expect(page.getByRole('button', { name: /Published/ })).toBeVisible({
-        timeout: 15_000,
-      })
+      await publishFromBlockForm(page, 'E2E Media Elements Page')
     })
 
     // Without a caption the image is described by its own title.
