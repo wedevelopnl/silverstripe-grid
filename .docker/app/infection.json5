@@ -516,12 +516,6 @@
                 // isOk() early return iterates errors(), which is empty for an ok Result.
                 // Method-scoped because the bare `return;` text recurs across the codebase.
                 "WeDevelop\\Grid\\Validation\\HierarchyValidationExtension::updateValidate",
-                // MediaExtension::getMediaImageSourceURL line 140 — equivalent: the
-                // `!$image->exists()` early return is a fast path. Falling through, Fill()/
-                // ScaleWidth() on a non-existent image both return null, which the
-                // `$resized === null` guard below turns into the same null result.
-                // Line-scoped so that guard's own `return null;` stays exposed.
-                "WeDevelop\\Grid\\Extensions\\MediaExtension::getMediaImageSourceURL::140",
             ],
             ignoreSourceCodeByRegex: [
                 // FixtureLoader L200: Page is the sole page class; the fallback return captures the

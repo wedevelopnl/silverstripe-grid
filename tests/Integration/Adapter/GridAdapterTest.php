@@ -555,9 +555,9 @@ final class GridAdapterTest extends SapphireTest
         yield 'bootstrap 1x1' => [BootstrapAdapter::class, AspectRatio::Square, 'ratio ratio-1x1'];
         yield 'bootstrap 4x3' => [BootstrapAdapter::class, AspectRatio::FourByThree, 'ratio ratio-4x3'];
         yield 'bootstrap 16x9' => [BootstrapAdapter::class, AspectRatio::SixteenByNine, 'ratio ratio-16x9'];
-        yield 'tailwind 1x1' => [TailwindAdapter::class, AspectRatio::Square, 'aspect-square'];
-        yield 'tailwind 4x3' => [TailwindAdapter::class, AspectRatio::FourByThree, 'aspect-4/3'];
-        yield 'tailwind 16x9' => [TailwindAdapter::class, AspectRatio::SixteenByNine, 'aspect-video'];
+        yield 'tailwind 1x1' => [TailwindAdapter::class, AspectRatio::Square, 'aspect-square *:w-full *:h-full'];
+        yield 'tailwind 4x3' => [TailwindAdapter::class, AspectRatio::FourByThree, 'aspect-4/3 *:w-full *:h-full'];
+        yield 'tailwind 16x9' => [TailwindAdapter::class, AspectRatio::SixteenByNine, 'aspect-video *:w-full *:h-full'];
     }
 
     /**

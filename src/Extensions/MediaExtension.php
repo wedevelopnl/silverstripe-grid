@@ -8,6 +8,7 @@ use LogicException;
 use Psr\Log\LoggerInterface;
 use SilverStripe\AssetAdmin\Forms\UploadField;
 use SilverStripe\Assets\Image;
+use SilverStripe\Assets\Storage\DBFile;
 use SilverStripe\Core\Extension;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Forms\DropdownField;
@@ -40,6 +41,9 @@ use Throwable;
  */
 class MediaExtension extends Extension
 {
+    /** Image versions offered, as multiples of the layout width. */
+    private const array IMAGE_DENSITIES = [0.5, 1, 2];
+
     /** @var array<string, string> */
     private static array $db = [
         // Members mirror MediaField's MediaType enum (see parity test); NULL is
@@ -129,30 +133,95 @@ class MediaExtension extends Extension
     }
 
     /**
-     * Resized image URL using Fill (with aspect ratio) or ScaleWidth (auto).
-     * Null when no image is attached.
+     * Video ratio CSS class: the chosen ratio's, or widescreen on Auto, so a
+     * player without a chosen shape still fills its block's width.
+     */
+    public function getMediaVideoRatioClass(): ?string
+    {
+        $ratio = $this->getAspectRatioEnum();
+
+        return $this->getContentLayoutAdapter()->getAspectRatioClass(
+            $ratio === AspectRatio::Auto ? AspectRatio::SixteenByNine : $ratio,
+        );
+    }
+
+    /**
+     * URL of the image version at the layout size, never larger than the upload.
+     * Null when no image is attached or no version can be generated.
      */
     public function getMediaImageSourceURL(): ?string
     {
-        $image = $this->getMediaImage();
+        return $this->getMediaImageVersion(1)?->getURL();
+    }
 
-        if (!$image->exists()) {
-            return null;
+    /** Real width of the version {@see getMediaImageSourceURL()} serves. */
+    public function getMediaImageRealWidth(): ?int
+    {
+        return $this->getMediaImageVersion(1)?->getWidth();
+    }
+
+    /** Real height of the version {@see getMediaImageSourceURL()} serves. */
+    public function getMediaImageRealHeight(): ?int
+    {
+        return $this->getMediaImageVersion(1)?->getHeight();
+    }
+
+    /**
+     * `srcset` with a width descriptor per distinct version, narrowest first.
+     * Empty when there is only one, since a set of one tells the browser nothing.
+     */
+    public function getMediaImageSrcset(): string
+    {
+        $candidates = [];
+        foreach (self::IMAGE_DENSITIES as $density) {
+            $version = $this->getMediaImageVersion($density);
+            if ($version !== null) {
+                $candidates[$version->getWidth()] ??= sprintf('%s %dw', $version->getURL(), $version->getWidth());
+            }
         }
 
-        $width = $this->getMediaImageWidth();
-        $height = $this->getMediaImageHeight();
-        $ratio = $this->getAspectRatioEnum();
-
-        $resized = $ratio === AspectRatio::Auto
-            ? $image->ScaleWidth($width)
-            : $image->Fill($width, $height);
-
-        if ($resized === null) {
-            return null;
+        if (count($candidates) < 2) {
+            return '';
         }
 
-        return $resized->getURL();
+        ksort($candidates);
+
+        return implode(', ', $candidates);
+    }
+
+    /**
+     * `sizes`: the layout width once the container reaches its maximum width,
+     * the full viewport below it.
+     */
+    public function getMediaImageSizes(): string
+    {
+        $adapter = $this->getOwner()->gridAdapter;
+        $containerWidth = $adapter->getContainerMaxWidth();
+        $breakpoint = $containerWidth;
+
+        foreach ($adapter->getViewports() as $viewport) {
+            if ($viewport->minWidth >= $containerWidth) {
+                $breakpoint = $viewport->minWidth;
+                break;
+            }
+        }
+
+        return sprintf('(min-width: %dpx) %dpx, 100vw', $breakpoint, $this->getMediaImageWidth());
+    }
+
+    /**
+     * Alt text: empty beside a caption, which the figcaption already reads out;
+     * otherwise the image's own title.
+     */
+    public function getMediaImageAlt(): string
+    {
+        /** @var string|null $caption */
+        $caption = $this->getOwner()->MediaCaption;
+        if ((string) $caption !== '') {
+            return '';
+        }
+
+        return (string) $this->getMediaImage()->Title;
     }
 
     public function getAspectRatioEnum(): AspectRatio
@@ -309,6 +378,27 @@ class MediaExtension extends Extension
         /** @var Image $image */
         $image = $this->getOwner()->MediaImage(); // @phpstan-ignore method.notFound (has_one added by extension)
         return $image;
+    }
+
+    /**
+     * The image at the layout size times $density. Only the non-enlarging
+     * manipulations are called, so no version is wider than the upload. Each
+     * returns null for an image without a file.
+     */
+    private function getMediaImageVersion(float $density): DBFile|Image|null
+    {
+        $image = $this->getMediaImage();
+        $width = (int) round($this->getMediaImageWidth() * $density);
+        if ($this->getAspectRatioEnum() === AspectRatio::Auto) {
+            return $image->ScaleMaxWidth($width);
+        }
+
+        $height = (int) round($this->getMediaImageHeight() * $density);
+
+        // jonom/focuspoint is optional: with it, the crop keeps the editor's focus point in view.
+        return $image->hasMethod('FocusFillMax')
+            ? $image->FocusFillMax($width, $height)
+            : $image->FillMax($width, $height);
     }
 
     /** @return array<string, string> */
