@@ -288,17 +288,57 @@ final class MediaBlockRenderingTest extends SapphireTest
         self::assertStringNotContainsString('grid-cols-12', $html);
     }
 
-    public function testAtFullWidthAfterContentOnDesktopStacksBothInTheLayoutRow(): void
+    /**
+     * @return iterable<string, array{string, string, string, string}>
+     */
+    public static function afterContentOnDesktopCases(): iterable
     {
+        yield 'tailwind' => [
+            'tailwind',
+            'grid grid-cols-12 items-center',
+            'col-span-12 order-1 sm:order-2',
+            'col-span-12 order-2 sm:order-1',
+        ];
+        yield 'bootstrap' => [
+            'bootstrap',
+            'row align-items-center',
+            'col-12 order-1 order-md-2',
+            'col-12 order-2 order-md-1',
+        ];
+    }
+
+    /**
+     * Media stays first in page order, so a phone and a screen reader meet it
+     * before the text; only the order classes move it below the text from the
+     * default viewport up.
+     */
+    #[DataProvider('afterContentOnDesktopCases')]
+    public function testAtFullWidthAfterContentOnDesktopKeepsMediaFirstAndMovesItBelowByOrderClasses(
+        string $preset,
+        string $rowClasses,
+        string $mediaColumnClasses,
+        string $contentColumnClasses,
+    ): void {
+        $this->usePreset($preset);
         $element = $this->createElement();
         $element->MediaPosition = MediaPosition::LastOnDesktop->value;
         $this->attachImage($element, self::SMALL_IMAGE_PATH);
 
         $html = $element->forTemplate();
+        $offsets = [
+            'row' => strpos($html, sprintf('<div class="%s">', $rowClasses)),
+            'media column' => strpos($html, sprintf('<div class="%s">', $mediaColumnClasses)),
+            'media' => strpos($html, '<figure'),
+            'content column' => strpos($html, sprintf('<div class="%s">', $contentColumnClasses)),
+            'text' => strpos($html, self::BODY),
+        ];
 
-        self::assertStringContainsString('<div class="grid grid-cols-12 items-center">', $html);
-        self::assertStringContainsString('<div class="col-span-12 order-1 sm:order-2">', $html);
-        self::assertStringContainsString('<div class="col-span-12 order-2 sm:order-1">', $html);
+        foreach ($offsets as $part => $offset) {
+            self::assertNotFalse($offset, sprintf('The %s is missing from the markup.', $part));
+        }
+        $inPageOrder = $offsets;
+        asort($inPageOrder);
+        self::assertSame(array_keys($offsets), array_keys($inPageOrder));
     }
 
     private function usePreset(string $preset): void
