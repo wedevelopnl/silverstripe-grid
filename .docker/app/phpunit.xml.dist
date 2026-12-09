@@ -19,6 +19,7 @@
             <exclude>vendor/wedevelopnl/silverstripe-grid/tests/Integration/UserForms</exclude>
             <exclude>vendor/wedevelopnl/silverstripe-grid/tests/Integration/AdminToolbar</exclude>
             <exclude>vendor/wedevelopnl/silverstripe-grid/tests/Integration/KeysForCache</exclude>
+            <exclude>vendor/wedevelopnl/silverstripe-grid/tests/Integration/FocusPoint</exclude>
         </testsuite>
         <testsuite name="functional">
             <directory>vendor/wedevelopnl/silverstripe-grid/tests/Functional</directory>
@@ -38,6 +39,9 @@
         </testsuite>
         <testsuite name="keysforcache">
             <directory>vendor/wedevelopnl/silverstripe-grid/tests/Integration/KeysForCache</directory>
+        </testsuite>
+        <testsuite name="focuspoint">
+            <directory>vendor/wedevelopnl/silverstripe-grid/tests/Integration/FocusPoint</directory>
         </testsuite>
     </testsuites>
     <extensions>

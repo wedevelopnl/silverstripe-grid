@@ -99,7 +99,7 @@ docs/images/          # Generated doc screenshots — regenerate, never hand-edi
 
 - PHPUnit 12 — runs inside Docker via `task test`, through paratest (`vendor/bin/paratest`, one worker per core) in every Task target and in CI
 - Never remove `Tests\Support\ReseedParatestWorkers` (registered in `phpunit.xml.dist`): paratest seeds every worker's `mt_rand` identically, and SilverStripe names temp DBs `time()` + `rand()` — without the reseed, workers collide on, or silently share, one temp database
-- PHPUnit config: `.docker/app/phpunit.xml.dist` (defines `unit`, `integration`, `functional`, `fluent`, `userforms`, `admintoolbar` and `keysforcache` testsuites — the last four run in `app-modules` only, selected via `--testsuite` flag). COPYed into the image at build, **not** volume-mounted — after editing, rebuild with `task build` or push it with `docker compose -f .docker/compose.yml cp .docker/app/phpunit.xml.dist app:/app/phpunit.xml.dist` (and the same to `app-modules`)
+- PHPUnit config: `.docker/app/phpunit.xml.dist` (defines `unit`, `integration`, `functional`, `fluent`, `userforms`, `admintoolbar`, `keysforcache` and `focuspoint` testsuites — the last five run in `app-modules` only, selected via `--testsuite` flag). COPYed into the image at build, **not** volume-mounted — after editing, rebuild with `task build` or push it with `docker compose -f .docker/compose.yml cp .docker/app/phpunit.xml.dist app:/app/phpunit.xml.dist` (and the same to `app-modules`)
 - `$fixture_file` YAML loads through `wedevelopnl/silverstripe-fixtures`' `FixtureTestState`, switched on by the harness-only `.docker/app/_config/fixtures.yml` (COPYed at build, like `phpunit.xml.dist`): rows are inserted without `write()` (state every value a hook would fill in), and a test class ends with the loader's ledger reset over `FixtureLoader.reset_classes` (`_config/dev.yml`), not by emptying every table. Delete that file (in both containers, then flush) to fall back to the framework's loader
 - `failOnRisky` + `failOnWarning` are on: a test that asserts nothing fails the run rather than being reported as risky and exiting 0
 - Test namespace: `WeDevelop\Grid\Tests\` → `tests/` (mirrors the subdirectory: `Tests\Functional\Controllers` → `tests/Functional/Controllers/`)
@@ -184,7 +184,7 @@ Run with [Task](https://taskfile.dev) (`task <name>`). Install: `brew install go
 | Command | Description |
 |---------|-------------|
 | `task up` | Start Docker services (build if needed) |
-| `task up-modules` | Start the optional-modules testbed (Fluent + userforms + admin toolbar + keys-for-cache) on `MODULES_WEB_PORT` |
+| `task up-modules` | Start the optional-modules testbed (Fluent + userforms + admin toolbar + keys-for-cache + focuspoint) on `MODULES_WEB_PORT` |
 | `task down` | Stop Docker services |
 | `task destroy` | Stop services and remove volumes |
 | `task build` | Build Docker images without starting |
@@ -192,7 +192,7 @@ Run with [Task](https://taskfile.dev) (`task <name>`). Install: `brew install go
 | `task test-unit` | Run PHP unit tests (no database/framework) |
 | `task test-integration` | Run PHP integration tests (full SilverStripe env) |
 | `task test-functional` | Run PHP functional tests (HTTP/controller tests) |
-| `task test-modules` | Run integration + functional + fluent + userforms + admintoolbar + keysforcache tests in the optional-modules env (Fluent + userforms + admin toolbar + keys-for-cache installed) |
+| `task test-modules` | Run integration + functional + fluent + userforms + admintoolbar + keysforcache + focuspoint tests in the optional-modules env (Fluent + userforms + admin toolbar + keys-for-cache + focuspoint installed) |
 | `task test-js` | Run JavaScript tests (Vitest, no Docker needed) |
 | `task coverage` | Merged PHP coverage report (HTML + Clover) |
 | `task coverage-unit` | PHP unit test coverage only |
@@ -223,7 +223,7 @@ Run with [Task](https://taskfile.dev) (`task <name>`). Install: `brew install go
 
 - `task up` auto-generates `.docker/.env` if missing — no manual step needed
 - `.docker/.env` contains `COMPOSE_PROJECT_NAME`, `WEB_PORT`, `MODULES_WEB_PORT`, `DB_PORT` with deterministic ports hashed from the directory name, plus `SS_GRID_ADAPTER`
-- Two browsable testbeds: `task up` → `app` on `WEB_PORT` (no optional modules); `task up-modules` → `app-modules` on `MODULES_WEB_PORT` (Fluent + userforms + admin toolbar + keys-for-cache, DB `silverstripe_modules`)
+- Two browsable testbeds: `task up` → `app` on `WEB_PORT` (no optional modules); `task up-modules` → `app-modules` on `MODULES_WEB_PORT` (Fluent + userforms + admin toolbar + keys-for-cache + focuspoint, DB `silverstripe_modules`)
 - `docker-env` regenerates a `.env` missing a newly added key; `env.sh` keeps its `SS_GRID_ADAPTER`. Adding a key → extend the `docker-env` `status` check too
 - To regenerate (e.g., after renaming/copying a worktree): `rm .docker/.env && task up`
 - If ports conflict with another worktree, stop the conflicting services first (`task down` in that worktree)
@@ -499,7 +499,7 @@ Package: `wedevelopnl/silverstripe-grid` (type: `silverstripe-vendormodule`)
 - `silverstripe/framework` ^6.0, `silverstripe/cms` ^6.0, `silverstripe/admin` ^3.0, `silverstripe/versioned` ^3.0, `silverstripe/vendor-plugin` ^3.0
 - `unclecheese/display-logic` ^4.0, `wedevelopnl/silverstripe-media-field` ^6.0
 - Conflicts with `dnadesign/silverstripe-elemental` (replaces its functionality)
-- Optional: `silverstripe/reports` (CMS report), `tractorcow/silverstripe-fluent` (multi-locale), `silverstripe/userforms` ^7.1 (Form element), `silverstripe-terraformers/keys-for-cache` ^3.0 (element cache keys), `wedevelopnl/silverstripe-admintoolbar` ^6.0 (Grid menu in the front-end admin toolbar)
+- Optional: `silverstripe/reports` (CMS report), `tractorcow/silverstripe-fluent` (multi-locale), `silverstripe/userforms` ^7.1 (Form element), `silverstripe-terraformers/keys-for-cache` ^3.0 (element cache keys), `wedevelopnl/silverstripe-admintoolbar` ^6.0 (Grid menu in the front-end admin toolbar), `jonom/focuspoint` ^6.0 (focus-point crops of block images)
 
 ### Files matching `**/*.php`
 

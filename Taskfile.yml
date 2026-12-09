@@ -131,10 +131,10 @@ tasks:
       - "{{.COMPOSE}} exec app vendor/bin/paratest --testsuite functional"
 
   test-modules:
-    desc: Run integration + functional + fluent + userforms + admintoolbar + keysforcache tests in the optional-modules environment
+    desc: Run integration + functional + fluent + userforms + admintoolbar + keysforcache + focuspoint tests in the optional-modules environment
     deps: [ensure-up-modules]
     cmds:
-      - "{{.COMPOSE_MODULES}} exec app-modules vendor/bin/paratest --testsuite integration,functional,fluent,userforms,admintoolbar,keysforcache"
+      - "{{.COMPOSE_MODULES}} exec app-modules vendor/bin/paratest --testsuite integration,functional,fluent,userforms,admintoolbar,keysforcache,focuspoint"
 
   test-js:
     desc: Run JavaScript tests (Vitest)
@@ -185,7 +185,7 @@ tasks:
     deps: [ensure-up-modules]
     cmds:
       - >-
-        {{.COMPOSE_MODULES}} exec app-modules vendor/bin/paratest --testsuite integration,fluent,userforms,admintoolbar,keysforcache
+        {{.COMPOSE_MODULES}} exec app-modules vendor/bin/paratest --testsuite integration,fluent,userforms,admintoolbar,keysforcache,focuspoint
         --coverage-html coverage/integration/html
         --coverage-clover coverage/integration/clover.xml
 
