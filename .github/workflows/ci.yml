@@ -74,7 +74,7 @@ jobs:
             echo "$untracked"
             exit 1
           fi
-      - uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
+      - uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
         if: always()
         with:
           name: Vitest Results
@@ -204,7 +204,7 @@ jobs:
         uses: ./.github/actions/container-diagnostics
         with:
           compose: ${{ env.COMPOSE }}
-      - uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
+      - uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
         if: always()
         with:
           name: PHPUnit Results (${{ matrix.variant }} / PHP ${{ matrix.php }})
@@ -300,7 +300,7 @@ jobs:
         uses: ./.github/actions/container-diagnostics
         with:
           compose: ${{ env.COMPOSE }}
-      - uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
+      - uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
         if: always()
         with:
           name: E2E Results (${{ matrix.browser }} / ${{ matrix.adapter }}${{ matrix.testbed == 'modules' && ' / modules' || '' }})
